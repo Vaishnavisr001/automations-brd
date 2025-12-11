@@ -1,0 +1,115 @@
+<div class="min-h-screen bg-slate-50 flex flex-col">
+
+	<app-header [title]="'BRD Output'"></app-header>
+
+	<div class="flex gap-6 px-6 py-6 w-full">
+
+		<!-- LEFT: Table of Contents -->
+		<aside class="w-64 bg-white border border-slate-200 rounded-xl p-4 h-[calc(100vh-96px)] overflow-y-auto">
+			<h3 class="text-sm font-semibold text-slate-700 mb-3">Table of Contents</h3>
+
+			<ul class="space-y-2 text-sm">
+				<li *ngFor="let s of consolidatedSections">
+					<div class="flex items-center justify-between p-2 rounded-md hover:bg-slate-50">
+						<div>
+							<div class="font-medium text-slate-800">{{ s.id }} {{ s.label }}</div>
+							<div class="text-xs text-slate-500 mt-0.5">
+								{{ s.content.length > 60 ? (s.content | slice:0:60) + '...' : s.content }}
+							</div>
+						</div>
+					</div>
+				</li>
+			</ul>
+		</aside>
+
+		<!-- CENTER: Consolidated BRD -->
+		<main class="flex-1 bg-white border border-slate-200 rounded-xl p-6 h-[calc(100vh-96px)] overflow-y-auto">
+
+			<!-- Project meta + actions -->
+			<div class="flex items-start justify-between mb-4">
+				<div>
+					<h2 class="text-lg font-semibold text-slate-800">{{ project?.name }}</h2>
+					<div class="text-xs text-slate-500">
+						Project ID: {{ project?.id }} • Maker: {{ makerName }} • Checker: {{ checkerName }}
+					</div>
+				</div>
+
+				<div class="flex items-center gap-2">
+					<button (click)="saveDraft()" class="px-3 py-1.5 border border-slate-300 rounded-md text-sm">
+						Save Draft
+					</button>
+
+					<button (click)="editBRD()" class="px-3 py-1.5 border border-slate-300 rounded-md text-sm">
+						Edit
+					</button>
+
+					<button (click)="downloadBrd()" class="px-3 py-1.5 bg-sky-600 text-white rounded-md text-sm">
+						Download
+					</button>
+
+					<button (click)="toggleRole()" class="px-2 py-1 text-xs border border-slate-200 rounded-md">
+						Switch Role: {{ currentRole === 'Maker' ? 'Maker' : 'Checker' }}
+					</button>
+				</div>
+			</div>
+
+			<!-- BRD Content -->
+			<article class="prose prose-sm max-w-none">
+				<section *ngFor="let s of consolidatedSections" class="mb-6">
+					<h3 class="text-base font-semibold text-slate-800">{{ s.id }} {{ s.label }}</h3>
+					<p class="text-sm text-slate-700 whitespace-pre-line">{{ s.content }}</p>
+				</section>
+			</article>
+
+		</main>
+
+		<!-- RIGHT: Chat -->
+		<aside class="w-96 bg-white border border-slate-200 rounded-xl p-4 flex flex-col h-[calc(100vh-96px)]">
+
+			<div class="flex items-center justify-between mb-3">
+				<h4 class="text-sm font-semibold text-slate-800">Chat (Maker / Checker)</h4>
+				<div class="text-xs text-slate-500">You are: <span class="font-medium">{{ currentRole }}</span></div>
+			</div>
+
+			<!-- messages -->
+			<div class="flex-1 overflow-y-auto space-y-3 mb-3">
+				<div *ngFor="let m of chatMessages" class="flex" [ngClass]="{'justify-end': m.role === 'Maker', 'justify-start': m.role === 'Checker'}">
+					<div class="max-w-[78%] p-3 rounded-lg"
+							 [ngClass]="{
+								 'bg-sky-50 text-sky-800': m.role === 'Maker',
+								 'bg-slate-100 text-slate-800': m.role === 'Checker'
+							 }">
+						<div class="text-[12px] font-medium">{{ m.user }}</div>
+						<div class="text-sm mt-1 whitespace-pre-line">{{ m.text }}</div>
+						<div class="text-[10px] text-slate-400 mt-1">{{ m.timestamp | date:'short' }}</div>
+					</div>
+				</div>
+
+				<div *ngIf="chatMessages.length === 0" class="text-xs text-slate-400 text-center mt-6">
+					No messages yet. Use the box below to discuss changes with the Checker.
+				</div>
+			</div>
+
+			<!-- input -->
+			<div class="mt-2">
+				<textarea [(ngModel)]="newMessageText" rows="3" placeholder="Write a message..." class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm"></textarea>
+
+				<div class="flex items-center justify-between mt-2">
+					<div class="text-xs text-slate-500">
+						Messaging as: <span class="font-medium">{{ currentRole === 'Maker' ? makerName : checkerName }}</span>
+					</div>
+
+					<div class="flex items-center gap-2">
+						<select [(ngModel)]="currentRole" class="text-xs border border-slate-200 rounded-md px-2 py-1">
+							<option value="Maker">Maker</option>
+							<option value="Checker">Checker</option>
+						</select>
+
+						<button (click)="sendMessage()" class="px-3 py-1.5 bg-sky-600 text-white rounded-md text-sm">Send</button>
+					</div>
+				</div>
+			</div>
+
+		</aside>
+	</div>
+</div>

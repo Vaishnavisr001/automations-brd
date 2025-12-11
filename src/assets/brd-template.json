@@ -1,0 +1,51 @@
+[
+  {
+    "id": "1",
+    "title": "Introduction",
+    "parentId": null,
+    "prompt": "Read the provided content and generate a well-structured Introduction ...",
+    "default": true
+  },
+  {
+    "id": "1.1",
+    "title": "Scope of the Project",
+    "parentId": "1",
+    "prompt": "Read the provided content and generate a well-structured Scope of the Project ...",
+    "default": true
+  },
+  {
+    "id": "1.2",
+    "title": "Purpose",
+    "parentId": "1",
+    "prompt": "Read the provided content and generate the Purpose section ...",
+    "default": true
+  },
+  {
+    "id": "1.3",
+    "title": "Stakeholders",
+    "parentId": "1",
+    "prompt": "Read the provided content and generate Stakeholders ...",
+    "default": true
+  },
+  {
+    "id": "2",
+    "title": "Requirements",
+    "parentId": null,
+    "prompt": "Write an overview of the Requirements section ...",
+    "default": true
+  },
+  {
+    "id": "2.1",
+    "title": "High Level System Flow",
+    "parentId": "2",
+    "prompt": "Generate a high-level system flow ...",
+    "default": true
+  },
+  {
+    "id": "2.2",
+    "title": "Functional Requirements",
+    "parentId": "2",
+    "prompt": "List functional requirements ...",
+    "default": true
+  }
+]

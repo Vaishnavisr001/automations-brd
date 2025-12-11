@@ -1,0 +1,217 @@
+<div class="min-h-screen flex bg-slate-50">
+	<!-- Left menu bar -->
+	<aside class="w-16 bg-white border-r border-slate-200 flex flex-col items-center py-4 gap-4">
+		<!-- UST Logo -->
+		<div class="mb-2">
+			<img src="/ust-logo.png" alt="UST Logo" class="w-10 h-10 object-contain">
+		</div>
+
+		<button (click)="toggleHistoryView()"
+		        class="flex flex-col items-center text-xs hover:text-slate-900"
+		        [ngClass]="showHistoryView ? 'text-sky-600' : 'text-slate-500'">
+			<span class="material-icons text-lg">history</span>
+			<span class="text-[10px]">History</span>
+		</button>
+
+		<button (click)="goToSettings()"
+						class="flex flex-col items-center text-xs text-slate-500 hover:text-slate-900 cursor-pointer p-2 rounded-lg hover:bg-slate-100"
+						title="Go to Settings">
+			<span class="material-icons text-lg">settings</span>
+			<span class="text-[10px]">Settings</span>
+		</button>
+	</aside>
+
+	<!-- Main content -->
+	<div class="flex-1 flex flex-col">
+		<app-header [title]="'Automation BRD'" [showMenuIcon]="true"></app-header>
+
+		<main class="flex-1 px-6 py-4 space-y-4">
+			<!-- Title -->
+			<div class="text-center mb-6" *ngIf="!showHistoryView">
+				<h1 class="text-2xl font-bold text-slate-900 mb-2">BRD Automation Hub</h1>
+				<p class="text-slate-600">Create and manage your Business Requirements Documents</p>
+			</div>
+
+			<div class="text-center mb-6" *ngIf="showHistoryView">
+				<h1 class="text-2xl font-bold text-slate-900 mb-2">Project History</h1>
+				<p class="text-slate-600">View completed and active projects</p>
+			</div>
+
+			<!-- Search and Filters Layout -->
+			<div class="flex items-center justify-between gap-4 mb-6">
+				<!-- Search - Left Side -->
+				<div class="flex-1 max-w-md">
+					<div class="relative">
+						<span class="material-icons absolute left-3 top-2.5 text-slate-400 text-sm">search</span>
+						<input
+							type="text"
+							[(ngModel)]="searchTerm"
+							(input)="applyFilter()"
+							placeholder="Search projects..."
+							class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+						/>
+					</div>
+				</div>
+
+				<!-- Filters and Create Project - Right Side -->
+				<div class="flex items-center gap-3">
+					<!-- Filter Icon and Status filter -->
+					<div class="flex items-center gap-2">
+						<!-- Custom Filter Icon (SVG from Flaticon) -->
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-slate-500">
+							<path d="M10 18H14V16H10V18ZM3 6V8H21V6H3ZM6 13H18V11H6V13Z" fill="currentColor"/>
+						</svg>
+						<select
+							[(ngModel)]="statusFilter"
+							(change)="applyFilter()"
+							class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+						>
+							<option value="All">All Status</option>
+							<option value="Not Started">Not Started</option>
+							<option value="In Progress">In Progress</option>
+							<option value="Completed">Completed</option>
+						</select>
+					</div>
+
+					<!-- Create project button -->
+					<button *ngIf="!showHistoryView"
+					        (click)="openCreateModal()"
+					        class="inline-flex items-center gap-1 px-4 py-2 bg-sky-600 text-white text-sm rounded-lg hover:bg-sky-700">
+						<span class="material-icons text-sm">add</span>
+						Create Project
+					</button>
+				</div>
+			</div>
+
+			<!-- Cards grid - Minimal size with 5+ cards -->
+			<section class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+				<article
+					*ngFor="let p of filteredProjects"
+					(click)="openProject(p)"
+					class="bg-white rounded-lg border border-slate-200 p-3 hover:shadow-md cursor-pointer transition-shadow duration-200"
+				>
+					<div class="flex items-start justify-between mb-2">
+						<div class="min-w-0 flex-1">
+							<h2 class="font-semibold text-slate-900 text-xs truncate">{{ p.name }}</h2>
+							<p class="text-[10px] text-slate-500">ID: {{ p.id }}</p>
+						</div>
+						<!-- Compact Status badge -->
+						<span
+							class="text-[9px] px-1.5 py-0.5 rounded-full whitespace-nowrap ml-1"
+							[ngClass]="{
+								'bg-slate-100 text-slate-700': p.status === 'Not Started',
+								'bg-amber-100 text-amber-700': p.status === 'In Progress',
+								'bg-emerald-100 text-emerald-700': p.status === 'Completed'
+							}"
+						>
+							{{ p.status }}
+						</span>
+					</div>
+
+					<!-- Compact Members -->
+					<div class="flex items-center gap-1">
+						<span class="text-[9px] text-slate-400">Team:</span>
+						<div class="flex -space-x-1">
+							<ng-container *ngFor="let m of p.members; let i = index">
+								<div
+									*ngIf="i < 3"
+									[title]="m.name + ' (' + m.role + ')'"
+									class="w-5 h-5 rounded-full bg-sky-100 border border-white flex items-center justify-center text-[8px] text-sky-700 font-medium"
+								>
+									{{ m.initials }}
+								</div>
+							</ng-container>
+							<div 
+								*ngIf="p.members.length > 3"
+								class="w-5 h-5 rounded-full bg-slate-100 border border-white flex items-center justify-center text-[8px] text-slate-600 font-medium"
+								[title]="(p.members.length - 3) + ' more members'"
+							>
+								+{{ p.members.length - 3 }}
+							</div>
+							<div *ngIf="!p.members.length" class="text-[9px] text-slate-400">
+								None
+							</div>
+						</div>
+					</div>
+
+					<!-- Dates -->
+					<div class="mt-2 text-[9px] text-slate-400">
+						<div>Start: {{ p.startDate | date:'MMM dd' }}</div>
+						<div>End: {{ p.endDate | date:'MMM dd' }}</div>
+					</div>
+				</article>
+			</section>
+		</main>
+	</div>
+
+	<!-- Create Project Modal -->
+	<div
+		*ngIf="showCreateModal"
+		class="fixed inset-0 bg-black/30 flex items-center justify-center z-50"
+	>
+		<div class="bg-white rounded-xl shadow-xl w-full max-w-lg">
+			<app-header [title]="'Create Project'"></app-header>
+
+			<div class="p-4 space-y-3 text-sm">
+				<div>
+					<label class="block text-xs text-slate-600 mb-1">Project Name</label>
+					<input
+						[(ngModel)]="newProjectName"
+						type="text"
+						class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+					/>
+				</div>
+
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="block text-xs text-slate-600 mb-1">Start Date</label>
+						<input
+							[(ngModel)]="newStartDate"
+							type="date"
+							class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs"
+						/>
+					</div>
+					<div>
+						<label class="block text-xs text-slate-600 mb-1">End Date</label>
+						<input
+							[(ngModel)]="newEndDate"
+							type="date"
+							class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs"
+						/>
+					</div>
+				</div>
+
+				<!-- Upload stub (we won't implement AI parsing here) -->
+				<div>
+					<label class="block text-xs text-slate-600 mb-1">
+						Upload Source (pdf, doc, image)
+					</label>
+					<div
+						class="border border-dashed border-slate-300 rounded-lg px-3 py-4 text-center text-xs text-slate-500"
+					>
+						<p>Drag & drop file here or click to upload</p>
+						<input type="file" class="mt-2 text-xs" />
+						<p class="mt-1 text-[10px] text-slate-400">
+							(In a real app, AI would read this and auto-fill details.)
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="px-4 py-3 border-t border-slate-100 flex justify-end gap-2">
+				<button
+					(click)="closeCreateModal()"
+					class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 text-slate-700"
+				>
+					Cancel
+				</button>
+				<button
+					(click)="createProject()"
+					class="px-3 py-1.5 text-xs rounded-lg bg-sky-600 text-white"
+				>
+					Create
+				</button>
+			</div>
+		</div>
+	</div>
+</div>

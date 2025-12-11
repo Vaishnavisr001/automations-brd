@@ -1,0 +1,375 @@
+<div class="min-h-screen bg-slate-50 flex flex-col">
+  <app-header></app-header>
+
+  <div class="flex-1 flex gap-6 p-6">
+    <!-- LEFT: TOC sidebar -->
+    <aside class="w-80 bg-white border rounded-lg p-4 shadow-sm overflow-auto h-[calc(100vh-120px)]">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Table of Contents</h3>
+        <div>
+          <button (click)="goBack()" class="text-xs px-2 py-1 border rounded">Back</button>
+        </div>
+      </div>
+
+      <div *ngFor="let parent of tree" class="mb-3">
+        <div class="flex items-center justify-between p-2 rounded bg-slate-100">
+          <div class="font-medium text-sm">{{ parent.id }} {{ parent.title }}</div>
+        </div>
+
+        <div class="ml-3 mt-2 space-y-1">
+          <div *ngIf="parent.children?.length; else singleParent">
+            <button *ngFor="let child of parent.children"
+                    (click)="selectSectionById(child.id)"
+                    [class]="selectedSectionId === child.id ? 'bg-sky-50 border-sky-200' : 'hover:bg-slate-50'"
+                    class="w-full text-left px-3 py-2 rounded flex items-center gap-2 border">
+              <div class="flex-1 text-sm">{{ child.id }} {{ child.title }}</div>
+              
+              <!-- Status indicators -->
+              <div class="flex items-center gap-1">
+                <!-- Version count -->
+                <div class="text-xs text-slate-400">{{ (project?.sectionVersions?.[child.id] || []).length }} ver</div>
+                
+                <!-- Approval status -->
+                <div *ngIf="getSectionStatus(child.id) === 'approved'" class="text-emerald-600">
+                  ✓
+                </div>
+                <div *ngIf="getSectionStatus(child.id) === 'submitted'" class="text-blue-600">
+                  ⏳
+                </div>
+                <div *ngIf="getSectionStatus(child.id) === 'rejected'" class="text-red-600">
+                  ✗
+                </div>
+                
+                <!-- Checker approve button -->
+                <button *ngIf="isChecker() && getSectionStatus(child.id) === 'submitted'" 
+                        (click)="approveSectionFromToc(child.id); $event.stopPropagation()"
+                        class="text-xs px-1 py-0.5 bg-emerald-100 text-emerald-700 rounded ml-1">
+                  ✓
+                </button>
+                
+                <!-- Maker prompt update button -->
+                <button *ngIf="isMaker() && hasPendingComments(child.id)" 
+                        (click)="addPromptForChanges(child.id); $event.stopPropagation()"
+                        class="text-xs px-1 py-0.5 bg-yellow-100 text-yellow-700 rounded ml-1">
+                  📝
+                </button>
+              </div>
+            </button>
+          </div>
+          <ng-template #singleParent>
+            <button (click)="selectSectionById(parent.id)"
+                    [class]="selectedSectionId === parent.id ? 'bg-sky-50 border-sky-200' : 'hover:bg-slate-50'"
+                    class="w-full text-left px-3 py-2 rounded flex items-center gap-2 border">
+              <div class="flex-1 text-sm">{{ parent.id }} {{ parent.title }}</div>
+              
+              <!-- Status indicators for parent -->
+              <div class="flex items-center gap-1">
+                <!-- Version count -->
+                <div class="text-xs text-slate-400">{{ (project?.sectionVersions?.[parent.id] || []).length }} ver</div>
+                
+                <!-- Approval status -->
+                <div *ngIf="getSectionStatus(parent.id) === 'approved'" class="text-emerald-600">
+                  ✓
+                </div>
+                <div *ngIf="getSectionStatus(parent.id) === 'submitted'" class="text-blue-600">
+                  ⏳
+                </div>
+                <div *ngIf="getSectionStatus(parent.id) === 'rejected'" class="text-red-600">
+                  ✗
+                </div>
+                
+                <!-- Checker approve button -->
+                <button *ngIf="isChecker() && getSectionStatus(parent.id) === 'submitted'" 
+                        (click)="approveSectionFromToc(parent.id); $event.stopPropagation()"
+                        class="text-xs px-1 py-0.5 bg-emerald-100 text-emerald-700 rounded ml-1">
+                  ✓
+                </button>
+                
+                <!-- Maker prompt update button -->
+                <button *ngIf="isMaker() && hasPendingComments(parent.id)" 
+                        (click)="addPromptForChanges(parent.id); $event.stopPropagation()"
+                        class="text-xs px-1 py-0.5 bg-yellow-100 text-yellow-700 rounded ml-1">
+                  📝
+                </button>
+              </div>
+            </button>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Maker Actions -->
+      <div *ngIf="isMaker()" class="mt-4 p-3 border rounded bg-white">
+        <div class="text-xs text-slate-500 mb-2">Maker Actions</div>
+        <button (click)="openSubmitModal()" [disabled]="!canSubmitForReview()" class="w-full px-3 py-2 rounded text-sm mb-2"
+                [class.bg-blue-600]="canSubmitForReview()" [class.bg-slate-300]="!canSubmitForReview()" [class.text-white]="canSubmitForReview()">
+          Submit for Review
+        </button>
+      </div>
+
+      <!-- Consolidate box -->
+      <div class="mt-4 p-3 border rounded bg-white">
+        <div class="text-xs text-slate-500 mb-2">Consolidate BRD</div>
+        <button (click)="consolidateAndDownload()" [disabled]="!isConsolidateEnabled()" class="w-full px-3 py-2 rounded text-sm"
+                [class.bg-sky-600]="isConsolidateEnabled()" [class.bg-slate-300]="!isConsolidateEnabled()" [class.text-white]="isConsolidateEnabled()">
+          Download Consolidated BRD
+        </button>
+      </div>
+    </aside>
+
+    <!-- MIDDLE: Editor area -->
+    <main class="flex-1 bg-white border rounded-lg p-6 shadow-sm overflow-auto h-[calc(100vh-120px)]">
+      <div *ngIf="selectedSection; else noSection">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-xl font-semibold">{{ selectedSection.id }} — {{ selectedSection.title }}</h2>
+            <div class="text-xs text-slate-500 mt-1">Prompt: <span class="font-medium">{{ promptEditable ? 'Editable' : 'Default (non-editable)' }}</span></div>
+            <div class="text-xs text-slate-400 mt-1">User Role: {{ auth.currentUser?.role || 'Not set' }} | Status: {{ selectedSectionId ? getSectionStatus(selectedSectionId) : 'none' }}</div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button (click)="toggleChatDrawer()" class="px-3 py-2 border rounded text-sm">
+              {{ showChatDrawer ? 'Hide Chat' : 'Chat' }}
+            </button>
+            <button (click)="downloadSection()" class="px-3 py-2 border rounded text-sm">Download</button>
+            
+            <!-- Checker Approve Button -->
+            <button *ngIf="isChecker() && selectedSectionId" 
+                    (click)="approveCurrentSection()" 
+                    [disabled]="getSectionStatus(selectedSectionId) === 'approved'"
+                    class="px-3 py-2 rounded text-sm"
+                    [class.bg-emerald-600]="getSectionStatus(selectedSectionId) !== 'approved'"
+                    [class.text-white]="getSectionStatus(selectedSectionId) !== 'approved'"
+                    [class.bg-gray-300]="getSectionStatus(selectedSectionId) === 'approved'"
+                    [class.text-gray-500]="getSectionStatus(selectedSectionId) === 'approved'">
+              {{ getSectionStatus(selectedSectionId) === 'approved' ? '✓ Approved' : '✓ Approve Section' }}
+            </button>
+            
+            <button (click)="openFullEditor()" class="px-3 py-2 bg-sky-600 text-white rounded text-sm">Open Full Editor</button>
+          </div>
+        </div>
+
+        <!-- Prompt area -->
+        <div class="mb-4">
+          <label class="text-xs text-slate-500">Knowledge Base Prompt</label>
+          <textarea rows="4"
+                    [disabled]="!promptEditable"
+                    [(ngModel)]="currentPrompt"
+                    class="w-full border rounded px-3 py-2 text-sm bg-white"
+                    [class.opacity-60]="!promptEditable"></textarea>
+        </div>
+
+        <!-- Generate / Regenerate / Save -->
+        <div class="flex items-center gap-3 mb-4">
+          <button (click)="generateContent()" [disabled]="generating" class="px-4 py-2 bg-sky-600 text-white rounded">
+            {{ generating ? 'Generating...' : 'Generate' }}
+          </button>
+          <button (click)="generateContent()" class="px-4 py-2 border rounded">Regenerate</button>
+          <button (click)="saveEditedContentAsVersion()" class="px-4 py-2 border rounded">Save as Version</button>
+
+          <!-- Version dropdown -->
+          <div class="relative ml-auto">
+            <button (click)="showVersionDropdown = !showVersionDropdown" class="px-3 py-2 border rounded text-sm">
+              Versions ({{ versions.length }})
+            </button>
+
+            <div *ngIf="showVersionDropdown" class="absolute right-0 mt-2 w-80 bg-white border rounded shadow p-2 z-50 max-h-60 overflow-auto">
+              <div *ngFor="let v of versions; let i = index" class="p-2 border-b last:border-b-0 hover:bg-slate-50">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs">
+                    <div class="font-medium">{{ v.author }} • {{ v.createdAt | date:'short' }}</div>
+                    <div class="text-xs text-slate-500">{{ v.prompt | slice:0:80 }}{{ (v.prompt.length || 0) > 80 ? '...' : '' }}</div>
+                    <div class="text-xs mt-1">
+                      <span *ngIf="v.approved" class="text-emerald-700">Approved</span>
+                      <span *ngIf="v.rejected" class="text-rose-600">Rejected</span>
+                    </div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button (click)="selectVersion(i)" class="text-xs px-2 py-1 border rounded">View</button>
+                    <button (click)="openRedline(versions[i], versions[0])" class="text-xs px-2 py-1 border rounded">Redline</button>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="versions.length === 0" class="p-3 text-xs text-slate-400">No versions yet</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editor -->
+        <div>
+          <label class="text-xs text-slate-500">Editor</label>
+          <textarea rows="14" [(ngModel)]="editorContent" class="w-full border rounded p-3 text-sm"></textarea>
+        </div>
+
+        <!-- Activity log for section -->
+        <div class="mt-6">
+          <h4 class="font-semibold mb-2">Activity Log</h4>
+          <div class="bg-slate-50 border rounded p-3 max-h-40 overflow-auto text-xs">
+            <div *ngFor="let a of project?.activity?.slice()?.reverse()">
+              <div class="text-xs"><span class="font-medium">{{ a.user }}</span> — {{ a.action }}</div>
+              <div class="text-slate-400 text-[12px]">{{ a.details }}</div>
+              <div class="text-slate-400 text-[11px]">{{ a.timestamp | date:'short' }}</div>
+              <hr class="my-2" />
+            </div>
+            <div *ngIf="!(project?.activity?.length)" class="text-slate-400">No activities yet</div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noSection>
+        <div class="text-center text-slate-400 py-20">No section selected</div>
+      </ng-template>
+    </main>
+
+    <!-- RIGHT: Chat Drawer & Comments (only show when toggled) -->
+    <aside *ngIf="showChatDrawer" class="w-96 bg-white border rounded-lg p-4 shadow-sm h-[calc(100vh-120px)] overflow-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="font-semibold">{{ isMaker() ? 'AI Assistant & Comments' : 'Comments' }}</h4>
+        <button (click)="toggleChatDrawer()" class="text-xs px-2 py-1 border rounded">×</button>
+      </div>
+
+      <!-- AI Chat for Makers -->
+      <div *ngIf="isMaker()" class="mb-6">
+        <div class="text-xs text-slate-500 mb-3">Use AI to generate or refine content for the selected section</div>
+        
+        <div *ngIf="selectedSectionId" class="space-y-3">
+          <!-- AI Chat Messages -->
+          <div class="max-h-60 overflow-auto bg-slate-50 border rounded p-3 space-y-2">
+            <div *ngFor="let msg of aiChatMessages" class="text-sm">
+              <div class="flex items-start gap-2">
+                <div class="text-xs font-medium" [class.text-blue-600]="msg.type === 'user'" [class.text-emerald-600]="msg.type === 'ai'">
+                  {{ msg.type === 'user' ? 'You' : 'AI' }}:
+                </div>
+                <div class="flex-1">{{ msg.message }}</div>
+              </div>
+              <div class="text-xs text-slate-400 ml-6">{{ msg.timestamp | date:'short' }}</div>
+            </div>
+            <div *ngIf="aiChatMessages.length === 0" class="text-xs text-slate-400">Start a conversation with AI to generate content</div>
+          </div>
+          
+          <!-- AI Prompt Input -->
+          <div>
+            <label class="text-xs text-slate-500">Prompt AI to generate/update content</label>
+            <textarea rows="3" [(ngModel)]="newAiPrompt" 
+                      class="w-full border rounded px-2 py-1 text-sm"
+                      placeholder="e.g., Add more details about security requirements..."></textarea>
+            <div class="flex justify-end mt-2 gap-2">
+              <button (click)="newAiPrompt=''" class="px-3 py-1 border rounded text-xs">Clear</button>
+              <button (click)="sendAiPrompt()" [disabled]="!newAiPrompt.trim()" class="px-3 py-1 bg-blue-600 text-white rounded text-xs">
+                Send to AI
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div *ngIf="!selectedSectionId" class="text-xs text-slate-400">Select a section to use AI chat</div>
+        
+        <hr class="my-4">
+      </div>
+
+      <!-- Comments Section -->
+      <div class="text-xs text-slate-500 mb-3">{{ isMaker() ? 'Checker Comments' : 'Add comments for the maker' }}</div>
+
+      <div *ngIf="selectedSectionId; else noComments">
+        <div class="space-y-3 max-h-[50vh] overflow-auto mb-3">
+          <div *ngFor="let c of getComments()" class="p-2 border rounded">
+            <div class="text-xs font-medium">{{ c.author }} <span class="text-slate-400 text-[11px]">• {{ c.timestamp | date:'short' }}</span></div>
+            <div class="text-sm text-slate-700 mt-1">{{ c.text }}</div>
+          </div>
+          <div *ngIf="getComments().length === 0" class="text-xs text-slate-400">No comments yet</div>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-500">Add Comment</label>
+          <textarea rows="3" [(ngModel)]="newCommentText" class="w-full border rounded px-2 py-1 text-sm"></textarea>
+          <div class="flex justify-end mt-2 gap-2">
+            <button (click)="newCommentText=''" class="px-3 py-1 border rounded text-xs">Cancel</button>
+            <button (click)="postComment()" class="px-3 py-1 bg-sky-600 text-white rounded text-xs">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noComments>
+        <div class="text-xs text-slate-400">Select a section to view and add comments.</div>
+      </ng-template>
+    </aside>
+  </div>
+
+  <!-- Redline Modal -->
+  <div *ngIf="showRedlineModal" class="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-6">
+    <div class="bg-white w-full max-w-5xl h-[85vh] overflow-auto rounded-lg shadow-lg border">
+      <div class="flex items-center justify-between p-4 border-b">
+        <div>
+          <div class="text-lg font-semibold">Redline Comparison</div>
+          <div class="text-xs text-slate-500">Left = older | Right = newer</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button (click)="closeRedline()" class="px-3 py-2 border rounded">Close</button>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <div [innerHTML]="redlineHtml"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Editor Modal -->
+  <div *ngIf="showFullEditorModal" class="fixed inset-0 z-50 flex items-start justify-center p-6 bg-black/40">
+    <div class="bg-white w-full max-w-5xl h-[85vh] rounded shadow-lg overflow-auto border">
+      <div class="flex items-center justify-between p-4 border-b">
+        <div>
+          <div class="font-semibold text-lg">{{ selectedSection?.title }}</div>
+          <div class="text-xs text-slate-500">{{ selectedSection?.id }}</div>
+        </div>
+        <div class="flex gap-2">
+          <button (click)="closeFullEditor()" class="px-3 py-2 border rounded">Close</button>
+          <button (click)="saveEditedContentAsVersion()" class="px-3 py-2 bg-sky-600 text-white rounded">Save</button>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <label class="text-xs text-slate-500">Editor (full width)</label>
+        <textarea rows="24" [(ngModel)]="editorContent" class="w-full border rounded p-3 text-sm"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Modal -->
+  <div *ngIf="showSubmitModal" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6">
+    <div class="bg-white w-full max-w-lg rounded-lg shadow-lg border">
+      <div class="flex items-center justify-between p-4 border-b">
+        <div class="text-lg font-semibold">Submit BRD for Review</div>
+        <button (click)="closeSubmitModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div class="p-6">
+        <div class="text-sm text-slate-700 mb-4">
+          This will submit all sections for checker review. Checkers will be notified and can approve or request changes for each section.
+        </div>
+
+        <div class="mb-4">
+          <div class="text-xs text-slate-500 mb-2">Sections Ready:</div>
+          <div class="bg-slate-50 border rounded p-3 max-h-32 overflow-auto">
+            <div *ngFor="let parent of tree" class="mb-1">
+              <div class="text-xs font-medium">{{ parent.id }} {{ parent.title }}</div>
+              <div *ngIf="parent.children?.length">
+                <div *ngFor="let child of parent.children" class="ml-3 text-xs text-slate-600">
+                  {{ child.id }} {{ child.title }} 
+                  <span class="text-slate-400">({{ (project?.sectionVersions?.[child.id] || []).length }} versions)</span>
+                </div>
+              </div>
+              <div *ngIf="!parent.children?.length" class="ml-3 text-xs text-slate-600">
+                <span class="text-slate-400">({{ (project?.sectionVersions?.[parent.id] || []).length }} versions)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <button (click)="closeSubmitModal()" class="flex-1 px-4 py-2 border rounded">Cancel</button>
+          <button (click)="submitForReview()" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded">Submit for Review</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,63 @@
+  <div class="grid grid-cols-12 gap-6">
+    <!-- Left: TOC Tree -->
+    <div class="col-span-7 space-y-4">
+      <h2 class="text-lg font-semibold">Table of Contents</h2>
+
+      <div class="space-y-2">
+        <div *ngFor="let item of tree" class="border rounded p-3">
+          <div class="flex justify-between items-center">
+            <div>
+              <strong>{{ item.id }}</strong> {{ item.title }}
+              <div class="text-xs text-gray-600">{{ item.children?.length || 0 }} children</div>
+            </div>
+            <div class="space-x-1">
+              <button (click)="edit(item)" class="text-blue-600 text-sm">Edit</button>
+              <button (click)="delete(item)" class="text-red-600 text-sm">Delete</button>
+            </div>
+          </div>
+
+          <!-- Children -->
+          <div *ngFor="let child of item.children" class="ml-4 mt-2 p-2 bg-gray-50 rounded flex justify-between">
+            <span><strong>{{ child.id }}</strong> {{ child.title }}</span>
+            <div class="space-x-1">
+              <button (click)="edit(child)" class="text-blue-600 text-sm">Edit</button>
+              <button (click)="delete(child)" class="text-red-600 text-sm">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Editor Form -->
+    <div class="col-span-5 bg-gray-50 p-4 rounded">
+      <h3 class="text-lg font-semibold mb-3">{{ editingId ? 'Edit Section' : 'Add Section' }}</h3>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium">Parent</label>
+          <select [(ngModel)]="parentId" class="w-full border rounded px-2 py-1">
+            <option value="">Top Level</option>
+            <option *ngFor="let p of availableParents" [value]="p.id">{{ p.id }} {{ p.title }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium">Title</label>
+          <input [(ngModel)]="title" class="w-full border rounded px-2 py-1" placeholder="Section Title" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium">Prompt</label>
+          <textarea [(ngModel)]="prompt" rows="6" class="w-full border rounded px-2 py-1" 
+            placeholder="AI prompt for this section"></textarea>
+        </div>
+
+        <div class="flex space-x-2">
+          <button (click)="save()" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">
+            {{ editingId ? 'Update' : 'Add' }}
+          </button>
+          <button (click)="reset()" class="bg-gray-600 text-white px-3 py-1 rounded text-sm">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>

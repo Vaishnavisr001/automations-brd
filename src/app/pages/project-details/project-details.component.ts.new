@@ -1,0 +1,199 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HeaderComponent } from '../../shared/header/header.component';
+import { ProjectService } from '../../core/project.service';
+import { Project, BrdSource, Member } from '../../core/models';
+
+@Component({
+  selector: 'app-project-details',
+  standalone: true,
+  imports: [CommonModule, FormsModule, HeaderComponent],
+  templateUrl: './project-details.component.html'
+})
+export class ProjectDetailsComponent {
+  project: Project | null = null;
+  selectedSourceId: number | null = null;
+
+  // Add Member Modal
+  showAddMemberModal = false;
+  newMemberName = '';
+  newMemberRole: Member['role'] = 'Maker';
+  newMemberDesignation = '';
+
+  // Upload drawer (right slide-over)
+  showUploadDrawer = false;
+  uploadFile: File | null = null;
+
+  // Upload helpers map (keeps support if you want inline slots later)
+  uploadFileMap: { [slotIndex: number]: File | null } = {};
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private projectService: ProjectService
+  ) {}
+
+  ngOnInit() {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.project = this.projectService.getProject(id);
+
+    if (this.project && this.project.sources.length > 0) {
+      this.selectedSourceId = this.project.sources[0].id;
+    }
+  }
+
+  // ---------- Dates & aging ----------
+  // days left = ceil((endDate - today)/msPerDay). If negative -> 0
+  get daysLeft(): number {
+    if (!this.project) return 0;
+    const today = new Date();
+    // normalize to midday to avoid DST off-by-one issues
+    const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    const end = Date.UTC(
+      this.project.endDate.getFullYear(),
+      this.project.endDate.getMonth(),
+      this.project.endDate.getDate()
+    );
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const diff = end - start;
+    const days = Math.ceil(diff / msPerDay);
+    return days > 0 ? days : 0;
+  }
+
+  // helper to determine whether this is a "new" project with no sources/activity
+  get isProjectEmpty(): boolean {
+    if (!this.project) return true;
+    const noSources = !this.project.sources || this.project.sources.length === 0;
+    const noActivity = !this.project.activity || this.project.activity.length === 0;
+    return noSources && noActivity;
+  }
+
+  // ---------- Members ----------
+  openAddMemberModal() {
+    this.newMemberName = '';
+    this.newMemberRole = 'Maker';
+    this.newMemberDesignation = '';
+    this.showAddMemberModal = true;
+  }
+
+  closeAddMemberModal() {
+    this.showAddMemberModal = false;
+  }
+
+  addMember() {
+    if (!this.newMemberName.trim() || !this.project) return;
+
+    const initials = this.computeInitials(this.newMemberName);
+    const newMember: Member = {
+      id: Math.floor(Math.random() * 1000000),
+      name: this.newMemberName.trim(),
+      initials,
+      role: this.newMemberRole,
+      designation: this.newMemberDesignation.trim() || undefined
+    };
+
+    // Persist to project and to settings (so Settings page will show it)
+    this.projectService.addMemberToProject(this.project.id, newMember);
+    this.projectService.addUserToSettings(newMember);
+
+    this.closeAddMemberModal();
+  }
+
+  computeInitials(name: string) {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  // ---------- Upload Drawer (Right slide-over) ----------
+  openUploadDrawer() {
+    this.uploadFile = null;
+    this.showUploadDrawer = true;
+  }
+
+  closeUploadDrawer() {
+    this.uploadFile = null;
+    this.showUploadDrawer = false;
+  }
+
+  onUploadFileChange(event: any) {
+    const file: File | null = event.target.files?.[0] ?? null;
+    this.uploadFile = file;
+  }
+
+  confirmUpload() {
+    if (!this.project || !this.uploadFile) return;
+
+    const file = this.uploadFile;
+    const newSource: BrdSource = {
+      id: Math.floor(Math.random() * 1000000),
+      name: file.name,
+      type: this.inferTypeFromFilename(file.name),
+      uploadedAt: new Date(),
+      url: URL.createObjectURL(file) // demo-only. Replace with real storage URL in prod.
+    };
+
+    // Add into project (service logs activity there)
+    this.projectService.addSourceToProject(this.project.id, newSource);
+
+    // Update selection and close drawer
+    this.selectedSourceId = newSource.id;
+    this.closeUploadDrawer();
+  }
+
+  inferTypeFromFilename(name: string) {
+    const n = name.toLowerCase();
+    if (n.endsWith('.pdf')) return 'PDF';
+    if (n.endsWith('.doc') || n.endsWith('.docx')) return 'Word';
+    if (n.endsWith('.ppt') || n.endsWith('.pptx')) return 'PPT';
+    if (n.match(/\.(jpg|jpeg|png|gif)$/)) return 'Image';
+    return 'Other';
+  }
+
+  // ---------- Small compatibility helpers (keeps earlier template options) ----------
+  onFileSelect(event: any, slotIndex: number) {
+    const file: File | null = event.target.files?.[0] ?? null;
+    this.uploadFileMap[slotIndex] = file;
+  }
+
+  uploadFromSlot(slotIndex: number) {
+    if (!this.project) return;
+    const file = this.uploadFileMap[slotIndex];
+    if (!file) return;
+
+    const newSource: BrdSource = {
+      id: Math.floor(Math.random() * 1000000),
+      name: file.name,
+      type: this.inferTypeFromFilename(file.name),
+      uploadedAt: new Date(),
+      url: URL.createObjectURL(file)
+    };
+
+    this.projectService.addSourceToProject(this.project.id, newSource);
+    this.selectedSourceId = newSource.id;
+    this.uploadFileMap[slotIndex] = null;
+  }
+
+  addUploadSlot() {
+    const indexes = Object.keys(this.uploadFileMap).map(k => Number(k));
+    let next = 0;
+    while (indexes.includes(next)) next++;
+    this.uploadFileMap[next] = null;
+  }
+
+  getUploadSlotIndexes(): number[] {
+    const keys = Object.keys(this.uploadFileMap)
+      .map(k => Number(k))
+      .sort((a, b) => a - b);
+    if (keys.length === 0) return [0];
+    return keys;
+  }
+
+  // ---------- Navigation ----------
+  goToAuthor() {
+    if (!this.project) return;
+    this.router.navigate(['/project', this.project.id, 'author']);
+  }
+}
