@@ -1,0 +1,30 @@
+<header class="header">
+  <div class="header-left">
+    <button class="back-button" (click)="onBackClick()" aria-label="Go back">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/>
+      </svg>
+    </button>
+    <div class="brand-section">
+      <img src="/ust-logo.png" alt="UST Logo" class="ust-logo" />
+      <h1 class="title">BRD Automators</h1>
+    </div>
+  </div>
+  
+  <div class="header-right">
+    <div class="role-selector">
+      <label for="role" class="role-label">Role:</label>
+      <select 
+        id="role" 
+        [(ngModel)]="currentUser.role" 
+        (ngModelChange)="onRoleChange($event)"
+        class="role-dropdown">
+        <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+      </select>
+    </div>
+    
+    <div class="user-avatar" [title]="currentUser.name">
+      <span class="avatar-initials">{{ userInitials }}</span>
+    </div>
+  </div>
+</header>

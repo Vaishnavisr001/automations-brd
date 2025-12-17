@@ -1,31 +1,25 @@
-<header class="w-full bg-slate-900 text-white px-6 py-3 flex items-center justify-between">
-	<!-- Left: UST logo + text -->
-	<div class="flex items-center gap-3">
-		<!-- UST Logo from public folder -->
-		<img src="/ust-logo.png" alt="UST Logo" class="w-8 h-8 object-contain">
-		<div class="flex flex-col leading-tight">
-			<span class="text-xs text-slate-300">{{ title }}</span>
-		</div>
-	</div>
+<header class="w-full bg-black text-white px-6 py-3 flex items-center justify-between shadow-lg">
+  <!-- Left: Back Arrow + Title -->
+  <div class="flex items-center gap-3">
+    <button *ngIf="showBackArrow" class="text-white hover:text-gray-300" title="Go Back" style="padding-left: 16px;" (click)="goBack()">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    <h1 class="text-lg font-bold" [style.margin-left]="showBackArrow ? '8px' : '0px'">{{ title }}</h1>
+  </div>
 
-	<!-- Center: optional menu title on some pages -->
-	<div *ngIf="showMenuIcon" class="hidden md:block text-sm text-slate-200">
-		BRD Automation Workspace
-	</div>
-
-	<!-- Right: role selector + user icon -->
-	<div class="flex items-center gap-3">
-		<div class="flex items-center gap-2">
-			<span class="text-xs text-slate-300">Role:</span>
-			<select 
-				[ngModel]="auth.currentUser?.role || 'Maker'"
-				(ngModelChange)="onRoleChange($event)"
-				class="bg-slate-800 text-white text-xs px-2 py-1 rounded border border-slate-600">
-				<option *ngFor="let role of availableRoles" [value]="role">{{ role }}</option>
-			</select>
-		</div>
-		<div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center">
-			<span class="material-icons text-sm">person</span>
-		</div>
-	</div>
+  <!-- Right: Role Selector + User Icon -->
+  <div class="flex items-center gap-4">
+    <div *ngIf="showRoleDropdown" class="flex items-center gap-2">
+      <span class="text-sm">Role:</span>
+      <select
+        [ngModel]="auth.currentUser.role || 'Maker'"
+        (ngModelChange)="onRoleChange($event)"
+        class="bg-gray-700 text-white text-sm px-2 py-1 rounded border border-gray-600">
+        <option *ngFor="let role of availableRoles" [value]="role">{{ role }}</option>
+      </select>
+    </div>
+    <div *ngIf="showLogo" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center">
+      <span class="material-icons text-sm">person</span>
+    </div>
+  </div>
 </header>

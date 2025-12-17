@@ -1,0 +1,168 @@
+// Color tokens
+$header-bg: #000000;
+$primary-blue: #1A73E8;
+$border-color: #E0E4E9;
+$text-white: #FFFFFF;
+$text-muted: #6B7280;
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: $header-bg;
+  color: $text-white;
+  padding: 12px 24px;
+  width: 100%;
+  min-height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(224, 228, 233, 0.1);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  color: $text-white;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ust-logo {
+  background: $text-white;
+  color: $header-bg;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+
+  // Added styles for logo size and alignment
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.role-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .role-label {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+  }
+
+  .role-dropdown {
+    background: rgba(255, 255, 255, 0.1);
+    color: $text-white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $primary-blue;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    option {
+      background: $header-bg;
+      color: $text-white;
+    }
+  }
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: $primary-blue;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+
+  .avatar-initials {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-white;
+    letter-spacing: 0.5px;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .header {
+    padding: 8px 16px;
+  }
+
+  .brand-section {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .header-right {
+    gap: 12px;
+  }
+
+  .role-selector .role-label {
+    display: none; // Hide label on mobile
+  }
+}

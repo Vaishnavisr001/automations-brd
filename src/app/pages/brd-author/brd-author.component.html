@@ -1,104 +1,185 @@
-<div class="min-h-screen bg-slate-50 flex flex-col">
-  <app-header></app-header>
+<div class="min-h-screen flex bg-gradient-to-br from-slate-50 to-slate-100">
+	<!-- Left menu bar - Same as landing page -->
+	<aside class="sidebar-transition bg-white border-r border-slate-200 flex flex-col items-center py-4 gap-4 shadow-sm"
+	       [ngClass]="sidebarCollapsed ? 'w-10' : 'w-24'">
+		<!-- UST Logo -->
+		<div class="flex items-center justify-center w-full px-3 mb-2">
+			<img src="/ust-logo.png" alt="UST Logo" class="w-10 h-10 object-contain">
+		</div>
 
-  <div class="flex-1 flex gap-6 p-6">
-    <!-- LEFT: TOC sidebar -->
-    <aside class="w-80 bg-white border rounded-lg p-4 shadow-sm overflow-auto h-[calc(100vh-120px)]">
-      <div class="flex items-center justify-between mb-4">
+		<!-- Navigation Items -->
+		<div class="flex flex-col gap-2 w-full px-2">
+			<button (click)="toggleHistoryView()"
+			        class="flex flex-col items-center gap-1 p-3 rounded-lg transition-all duration-200 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+			        [ngClass]="showHomeView ? 'text-sky-600 bg-sky-50' : 'text-slate-600'"
+			        [title]="sidebarCollapsed ? 'Home' : ''"
+			        tabindex="0">
+				<img src="https://cdn-icons-png.flaticon.com/512/25/25694.png" alt="Home Icon" class="w-6 h-6">
+				<span *ngIf="!sidebarCollapsed" class="text-sm font-medium">Home</span>
+			</button>
+
+			<!-- Settings with Submenu -->
+			<div class="w-full">
+				<!-- Main Settings Button -->
+				<button (click)="toggleSettingsSubmenu()"
+				        class="flex flex-col items-center gap-1 p-3 rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 w-full"
+				        [ngClass]="settingsSubmenuOpen ? 'bg-slate-100 text-slate-900' : ''"
+				        title="Settings"
+				        tabindex="0">
+					<img src="https://cdn-icons-png.flaticon.com/512/3524/3524638.png" alt="Settings Icon" class="w-6 h-6">
+					<span *ngIf="!sidebarCollapsed" class="text-sm font-medium">Settings</span>
+				</button>
+
+				<!-- Submenu Items (only icons with tooltips) -->
+				<div *ngIf="settingsSubmenuOpen" class="mt-2 space-y-1 pl-2">					
+					<!-- User Management -->
+					<button (click)="goToUserManagement()"
+					        class="flex items-center justify-center p-2 rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 w-full"
+					        title="User Management"
+					        tabindex="0">
+						<span class="material-icons text-slate-500" style="font-size: 20px;">group</span>
+					</button>
+					
+					<!-- BRD Template -->
+					<button (click)="goToBrdTemplate()"
+					        class="flex items-center justify-center p-2 rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 w-full"
+					        title="BRD Template"
+					        tabindex="0">
+						<span class="material-icons text-slate-500" style="font-size: 20px;">description</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</aside>
+
+	<!-- Main content -->
+	<div class="flex-1 flex flex-col">
+		<app-header 
+			[title]="'BRD Automator'" 
+			[showBackArrow]="true" 
+			[showRoleDropdown]="true" 
+			[showLogo]="true">
+		</app-header>
+
+		<div class="flex-1 flex gap-6 p-6">
+    <!-- LEFT: TOC sidebar - Hierarchical structured list -->
+    <aside class="toc-panel">
+      <div class="toc-header">
         <h3 class="text-lg font-semibold">Table of Contents</h3>
-        <div>
-          <button (click)="goBack()" class="text-xs px-2 py-1 border rounded">Back</button>
+        <div class="toc-actions">
+          <button (click)="openAddSectionModal()" class="text-xs px-3 py-1.5 bg-sky-600 text-white rounded hover:bg-sky-700 transition-colors">
+            Add Section
+          </button>
+        </div>
+        
+        <!-- Search Bar -->
+        <div class="relative mt-3">
+          <span class="material-icons absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" style="font-size: 16px;">search</span>
+          <input type="text" [(ngModel)]="tocSearchText" 
+                 placeholder="Search sections..." 
+                 class="w-full pl-8 pr-3 py-1.5 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-sky-500">
         </div>
       </div>
 
-      <div *ngFor="let parent of tree" class="mb-3">
-        <div class="flex items-center justify-between p-2 rounded bg-slate-100">
-          <div class="font-medium text-sm">{{ parent.id }} {{ parent.title }}</div>
-        </div>
-
-        <div class="ml-3 mt-2 space-y-1">
-          <div *ngIf="parent.children?.length; else singleParent">
-            <button *ngFor="let child of parent.children"
-                    (click)="selectSectionById(child.id)"
-                    [class]="selectedSectionId === child.id ? 'bg-sky-50 border-sky-200' : 'hover:bg-slate-50'"
-                    class="w-full text-left px-3 py-2 rounded flex items-center gap-2 border">
-              <div class="flex-1 text-sm">{{ child.id }} {{ child.title }}</div>
-              
-              <!-- Status indicators -->
-              <div class="flex items-center gap-1">
-                <!-- Version count -->
-                <div class="text-xs text-slate-400">{{ (project?.sectionVersions?.[child.id] || []).length }} ver</div>
-                
-                <!-- Approval status -->
-                <div *ngIf="getSectionStatus(child.id) === 'approved'" class="text-emerald-600">
-                  ✓
-                </div>
-                <div *ngIf="getSectionStatus(child.id) === 'submitted'" class="text-blue-600">
-                  ⏳
-                </div>
-                <div *ngIf="getSectionStatus(child.id) === 'rejected'" class="text-red-600">
-                  ✗
-                </div>
-                
-                <!-- Checker approve button -->
-                <button *ngIf="isChecker() && getSectionStatus(child.id) === 'submitted'" 
-                        (click)="approveSectionFromToc(child.id); $event.stopPropagation()"
-                        class="text-xs px-1 py-0.5 bg-emerald-100 text-emerald-700 rounded ml-1">
-                  ✓
-                </button>
-                
-                <!-- Maker prompt update button -->
-                <button *ngIf="isMaker() && hasPendingComments(child.id)" 
-                        (click)="addPromptForChanges(child.id); $event.stopPropagation()"
-                        class="text-xs px-1 py-0.5 bg-yellow-100 text-yellow-700 rounded ml-1">
-                  📝
-                </button>
-              </div>
-            </button>
-          </div>
-          <ng-template #singleParent>
-            <button (click)="selectSectionById(parent.id)"
-                    [class]="selectedSectionId === parent.id ? 'bg-sky-50 border-sky-200' : 'hover:bg-slate-50'"
-                    class="w-full text-left px-3 py-2 rounded flex items-center gap-2 border">
-              <div class="flex-1 text-sm">{{ parent.id }} {{ parent.title }}</div>
-              
-              <!-- Status indicators for parent -->
-              <div class="flex items-center gap-1">
-                <!-- Version count -->
-                <div class="text-xs text-slate-400">{{ (project?.sectionVersions?.[parent.id] || []).length }} ver</div>
-                
-                <!-- Approval status -->
-                <div *ngIf="getSectionStatus(parent.id) === 'approved'" class="text-emerald-600">
-                  ✓
-                </div>
-                <div *ngIf="getSectionStatus(parent.id) === 'submitted'" class="text-blue-600">
-                  ⏳
-                </div>
-                <div *ngIf="getSectionStatus(parent.id) === 'rejected'" class="text-red-600">
-                  ✗
-                </div>
-                
-                <!-- Checker approve button -->
-                <button *ngIf="isChecker() && getSectionStatus(parent.id) === 'submitted'" 
-                        (click)="approveSectionFromToc(parent.id); $event.stopPropagation()"
-                        class="text-xs px-1 py-0.5 bg-emerald-100 text-emerald-700 rounded ml-1">
-                  ✓
-                </button>
-                
-                <!-- Maker prompt update button -->
-                <button *ngIf="isMaker() && hasPendingComments(parent.id)" 
-                        (click)="addPromptForChanges(parent.id); $event.stopPropagation()"
-                        class="text-xs px-1 py-0.5 bg-yellow-100 text-yellow-700 rounded ml-1">
-                  📝
-                </button>
-              </div>
-            </button>
-          </ng-template>
-        </div>
+      <div class="toc-scroll">
+        <ol class="toc-list">
+          <li class="toc-item">
+            <a href="#" (click)="selectSectionById('1'); $event.preventDefault()" 
+               [class.is-active]="selectedSectionId === '1'"
+               class="toc-item-link">
+              <span class="toc-number">1.</span>
+              <span class="toc-item-text">Introduction</span>
+            </a>
+            <ol class="toc-sublist">
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('1.1'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '1.1'"
+                   class="toc-item-link">
+                  <span class="toc-number">1.1.</span>
+                  <span class="toc-item-text">Scope of the Project</span>
+                </a>
+              </li>
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('1.2'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '1.2'"
+                   class="toc-item-link">
+                  <span class="toc-number">1.2.</span>
+                  <span class="toc-item-text">Purpose</span>
+                </a>
+              </li>
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('1.3'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '1.3'"
+                   class="toc-item-link">
+                  <span class="toc-number">1.3.</span>
+                  <span class="toc-item-text">Stakeholders</span>
+                </a>
+              </li>
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('1.4'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '1.4'"
+                   class="toc-item-link">
+                  <span class="toc-number">1.4.</span>
+                  <span class="toc-item-text">Overview</span>
+                </a>
+              </li>
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('1.5'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '1.5'"
+                   class="toc-item-link">
+                  <span class="toc-number">1.5.</span>
+                  <span class="toc-item-text">AS-IS Process</span>
+                </a>
+              </li>
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('1.6'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '1.6'"
+                   class="toc-item-link">
+                  <span class="toc-number">1.6.</span>
+                  <span class="toc-item-text">TO-BE Process</span>
+                </a>
+              </li>
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('1.7'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '1.7'"
+                   class="toc-item-link">
+                  <span class="toc-number">1.7.</span>
+                  <span class="toc-item-text">Abbreviation & Definitions</span>
+                </a>
+              </li>
+            </ol>
+          </li>
+          <li class="toc-item">
+            <a href="#" (click)="selectSectionById('2'); $event.preventDefault()" 
+               [class.is-active]="selectedSectionId === '2'"
+               class="toc-item-link">
+              <span class="toc-number">2.</span>
+              <span class="toc-item-text">Requirements</span>
+            </a>
+            <ol class="toc-sublist">
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('2.1'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '2.1'"
+                   class="toc-item-link">
+                  <span class="toc-number">2.1.</span>
+                  <span class="toc-item-text">High Level System Flow</span>
+                </a>
+              </li>
+              <li class="toc-item">
+                <a href="#" (click)="selectSectionById('2.2'); $event.preventDefault()" 
+                   [class.is-active]="selectedSectionId === '2.2'"
+                   class="toc-item-link">
+                  <span class="toc-number">2.2.</span>
+                  <span class="toc-item-text">Functional Requirements</span>
+                </a>
+              </li>
+            </ol>
+          </li>
+        </ol>
       </div>
 
       <!-- Maker Actions -->
-      <div *ngIf="isMaker()" class="mt-4 p-3 border rounded bg-white">
+      <div *ngIf="isMaker()" class="p-3 border-t bg-slate-50">
         <div class="text-xs text-slate-500 mb-2">Maker Actions</div>
         <button (click)="openSubmitModal()" [disabled]="!canSubmitForReview()" class="w-full px-3 py-2 rounded text-sm mb-2"
                 [class.bg-blue-600]="canSubmitForReview()" [class.bg-slate-300]="!canSubmitForReview()" [class.text-white]="canSubmitForReview()">
@@ -107,7 +188,7 @@
       </div>
 
       <!-- Consolidate box -->
-      <div class="mt-4 p-3 border rounded bg-white">
+      <div class="p-3 border-t bg-slate-50">
         <div class="text-xs text-slate-500 mb-2">Consolidate BRD</div>
         <button (click)="consolidateAndDownload()" [disabled]="!isConsolidateEnabled()" class="w-full px-3 py-2 rounded text-sm"
                 [class.bg-sky-600]="isConsolidateEnabled()" [class.bg-slate-300]="!isConsolidateEnabled()" [class.text-white]="isConsolidateEnabled()">
@@ -116,101 +197,100 @@
       </div>
     </aside>
 
-    <!-- MIDDLE: Editor area -->
-    <main class="flex-1 bg-white border rounded-lg p-6 shadow-sm overflow-auto h-[calc(100vh-120px)]">
-      <div *ngIf="selectedSection; else noSection">
-        <div class="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <h2 class="text-xl font-semibold">{{ selectedSection.id }} — {{ selectedSection.title }}</h2>
-            <div class="text-xs text-slate-500 mt-1">Prompt: <span class="font-medium">{{ promptEditable ? 'Editable' : 'Default (non-editable)' }}</span></div>
-            <div class="text-xs text-slate-400 mt-1">User Role: {{ auth.currentUser?.role || 'Not set' }} | Status: {{ selectedSectionId ? getSectionStatus(selectedSectionId) : 'none' }}</div>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <button (click)="toggleChatDrawer()" class="px-3 py-2 border rounded text-sm">
-              {{ showChatDrawer ? 'Hide Chat' : 'Chat' }}
-            </button>
-            <button (click)="downloadSection()" class="px-3 py-2 border rounded text-sm">Download</button>
+    <!-- MIDDLE: Editor area - Card Layout -->
+    <main class="flex-1 bg-white border rounded-lg shadow-sm overflow-auto h-[calc(100vh-120px)]">
+      <div *ngIf="selectedSection; else noSection" class="h-full flex flex-col">
+        <!-- Section Header Card -->
+        <div class="p-6 border-b bg-slate-50">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="text-xl font-bold flex-shrink-0" style="font-size: 20px;">{{ selectedSection.id }} — {{ selectedSection.title }}</h2>
             
-            <!-- Checker Approve Button -->
-            <button *ngIf="isChecker() && selectedSectionId" 
-                    (click)="approveCurrentSection()" 
-                    [disabled]="getSectionStatus(selectedSectionId) === 'approved'"
-                    class="px-3 py-2 rounded text-sm"
-                    [class.bg-emerald-600]="getSectionStatus(selectedSectionId) !== 'approved'"
-                    [class.text-white]="getSectionStatus(selectedSectionId) !== 'approved'"
-                    [class.bg-gray-300]="getSectionStatus(selectedSectionId) === 'approved'"
-                    [class.text-gray-500]="getSectionStatus(selectedSectionId) === 'approved'">
-              {{ getSectionStatus(selectedSectionId) === 'approved' ? '✓ Approved' : '✓ Approve Section' }}
-            </button>
-            
-            <button (click)="openFullEditor()" class="px-3 py-2 bg-sky-600 text-white rounded text-sm">Open Full Editor</button>
+            <!-- Action Bar with Icons - Same line, same color -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button (click)="toggleChatDrawer()" class="px-1.5 py-1 bg-sky-600 text-white rounded text-xs font-medium hover:bg-sky-700 flex items-center gap-1 shadow-sm whitespace-nowrap">
+                <span class="material-icons" style="font-size: 14px;">chat</span>
+                {{ showChatDrawer ? 'Hide Chat' : 'Chat' }}
+              </button>
+              <button (click)="downloadSection()" class="px-1.5 py-1 bg-sky-600 text-white rounded text-xs font-medium hover:bg-sky-700 flex items-center gap-1 shadow-sm whitespace-nowrap">
+                <span class="material-icons" style="font-size: 14px;">download</span>
+                Download
+              </button>
+              
+              <!-- Checker Approve Button -->
+              <button *ngIf="isChecker() && selectedSectionId" 
+                      (click)="approveCurrentSection()" 
+                      [disabled]="getSectionStatus(selectedSectionId) === 'approved'"
+                      class="px-1.5 py-1 rounded text-xs font-medium flex items-center gap-1 whitespace-nowrap"
+                      [class.bg-emerald-600]="getSectionStatus(selectedSectionId) !== 'approved'"
+                      [class.text-white]="getSectionStatus(selectedSectionId) !== 'approved'"
+                      [class.bg-gray-300]="getSectionStatus(selectedSectionId) === 'approved'"
+                      [class.text-gray-500]="getSectionStatus(selectedSectionId) === 'approved'">
+                <span class="material-icons" style="font-size: 14px;">check_circle</span>
+                {{ getSectionStatus(selectedSectionId) === 'approved' ? 'Approved' : 'Approve' }}
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Prompt area -->
-        <div class="mb-4">
-          <label class="text-xs text-slate-500">Knowledge Base Prompt</label>
-          <textarea rows="4"
-                    [disabled]="!promptEditable"
-                    [(ngModel)]="currentPrompt"
-                    class="w-full border rounded px-3 py-2 text-sm bg-white"
-                    [class.opacity-60]="!promptEditable"></textarea>
-        </div>
+        <!-- Content Area -->
+        <div class="flex-1 overflow-auto p-6">
+          <!-- Prompt area -->
+          <div class="mb-6">
+            <label class="text-sm font-medium text-slate-700 mb-2 block">Knowledge Base Prompt</label>
+            <textarea rows="4"
+                      [disabled]="!promptEditable"
+                      [(ngModel)]="currentPrompt"
+                      class="w-full border rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      [class.opacity-60]="!promptEditable"></textarea>
+          </div>
 
-        <!-- Generate / Regenerate / Save -->
-        <div class="flex items-center gap-3 mb-4">
-          <button (click)="generateContent()" [disabled]="generating" class="px-4 py-2 bg-sky-600 text-white rounded">
-            {{ generating ? 'Generating...' : 'Generate' }}
-          </button>
-          <button (click)="generateContent()" class="px-4 py-2 border rounded">Regenerate</button>
-          <button (click)="saveEditedContentAsVersion()" class="px-4 py-2 border rounded">Save as Version</button>
+          <!-- Divider -->
+          <div class="border-t my-6"></div>
 
-          <!-- Version dropdown -->
-          <div class="relative ml-auto">
-            <button (click)="showVersionDropdown = !showVersionDropdown" class="px-3 py-2 border rounded text-sm">
-              Versions ({{ versions.length }})
+          <!-- Generate / Save -->
+          <div class="flex items-center gap-3 mb-4">
+            <button (click)="generateContent()" [disabled]="generating" 
+                    class="px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-300 font-medium text-sm">
+              {{ generating ? 'Generating...' : 'Generate' }}
+            </button>
+            <button (click)="saveEditedContentAsVersion()" 
+                    class="px-3 py-1.5 border border-slate-300 rounded hover:bg-slate-50 font-medium text-sm">
+              Save as Version
             </button>
 
-            <div *ngIf="showVersionDropdown" class="absolute right-0 mt-2 w-80 bg-white border rounded shadow p-2 z-50 max-h-60 overflow-auto">
-              <div *ngFor="let v of versions; let i = index" class="p-2 border-b last:border-b-0 hover:bg-slate-50">
-                <div class="flex items-center justify-between">
-                  <div class="text-xs">
-                    <div class="font-medium">{{ v.author }} • {{ v.createdAt | date:'short' }}</div>
-                    <div class="text-xs text-slate-500">{{ v.prompt | slice:0:80 }}{{ (v.prompt.length || 0) > 80 ? '...' : '' }}</div>
-                    <div class="text-xs mt-1">
-                      <span *ngIf="v.approved" class="text-emerald-700">Approved</span>
-                      <span *ngIf="v.rejected" class="text-rose-600">Rejected</span>
+            <!-- Version dropdown -->
+            <div class="relative ml-auto">
+              <button (click)="showVersionDropdown = !showVersionDropdown" class="px-3 py-2 border rounded text-sm hover:bg-slate-50">
+                Versions ({{ versions.length }})
+              </button>
+
+              <div *ngIf="showVersionDropdown" class="absolute right-0 mt-2 w-80 bg-white border rounded shadow-lg p-2 z-50 max-h-60 overflow-auto">
+                <div *ngFor="let v of versions; let i = index" class="p-2 border-b last:border-b-0 hover:bg-slate-50">
+                  <div class="flex items-center justify-between">
+                    <div class="text-xs">
+                      <div class="font-medium">{{ v.author }} • {{ v.createdAt | date:'short' }}</div>
+                      <div class="text-xs text-slate-500">{{ v.prompt | slice:0:80 }}{{ (v.prompt.length || 0) > 80 ? '...' : '' }}</div>
+                      <div class="text-xs mt-1">
+                        <span *ngIf="v.approved" class="text-emerald-700">Approved</span>
+                        <span *ngIf="v.rejected" class="text-rose-600">Rejected</span>
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button (click)="selectVersion(i)" class="text-xs px-2 py-1 border rounded hover:bg-slate-50">View</button>
+                      <button (click)="openRedline(versions[i], versions[0])" class="text-xs px-2 py-1 border rounded hover:bg-slate-50">Redline</button>
                     </div>
                   </div>
-                  <div class="flex gap-2">
-                    <button (click)="selectVersion(i)" class="text-xs px-2 py-1 border rounded">View</button>
-                    <button (click)="openRedline(versions[i], versions[0])" class="text-xs px-2 py-1 border rounded">Redline</button>
-                  </div>
                 </div>
+                <div *ngIf="versions.length === 0" class="p-3 text-xs text-slate-400">No versions yet</div>
               </div>
-              <div *ngIf="versions.length === 0" class="p-3 text-xs text-slate-400">No versions yet</div>
             </div>
           </div>
-        </div>
 
-        <!-- Editor -->
-        <div>
-          <label class="text-xs text-slate-500">Editor</label>
-          <textarea rows="14" [(ngModel)]="editorContent" class="w-full border rounded p-3 text-sm"></textarea>
-        </div>
-
-        <!-- Activity log for section -->
-        <div class="mt-6">
-          <h4 class="font-semibold mb-2">Activity Log</h4>
-          <div class="bg-slate-50 border rounded p-3 max-h-40 overflow-auto text-xs">
-            <div *ngFor="let a of project?.activity?.slice()?.reverse()">
-              <div class="text-xs"><span class="font-medium">{{ a.user }}</span> — {{ a.action }}</div>
-              <div class="text-slate-400 text-[12px]">{{ a.details }}</div>
-              <div class="text-slate-400 text-[11px]">{{ a.timestamp | date:'short' }}</div>
-              <hr class="my-2" />
-            </div>
-            <div *ngIf="!(project?.activity?.length)" class="text-slate-400">No activities yet</div>
+          <!-- Editor -->
+          <div>
+            <label class="text-sm font-medium text-slate-700 mb-2 block">Editor</label>
+            <textarea rows="14" [(ngModel)]="editorContent" 
+                      class="w-full border rounded p-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
           </div>
         </div>
       </div>
@@ -229,8 +309,6 @@
 
       <!-- AI Chat for Makers -->
       <div *ngIf="isMaker()" class="mb-6">
-        <div class="text-xs text-slate-500 mb-3">Use AI to generate or refine content for the selected section</div>
-        
         <div *ngIf="selectedSectionId" class="space-y-3">
           <!-- AI Chat Messages -->
           <div class="max-h-60 overflow-auto bg-slate-50 border rounded p-3 space-y-2">

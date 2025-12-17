@@ -30,7 +30,8 @@ export class SettingsService {
       // Convert BrdTemplateItem[] to TocItem[] as fallback
       return DEFAULT_BRD_TEMPLATE.map(item => ({
         ...item,
-        parentId: item.parentId ?? null
+        parentId: item.parentId ?? null,
+        prompt: Array.isArray(item.prompts) && item.prompts.length > 0 ? item.prompts[0].content : ''
       }));
     }
   }
@@ -68,13 +69,26 @@ export class SettingsService {
     return item;
   }
 
-  updateTocItem(id: string, fields: Partial<TocItem>) {
-    const toc = this.getToc();
-    const i = toc.findIndex(t => t.id === id);
-    if (i === -1) return null;
-    toc[i] = { ...toc[i], ...fields };
-    this.saveToc(toc);
-    return toc[i];
+  updateTocItem(id: string, fields: Partial<TocItem>): TocItem | null;
+  updateTocItem(item: TocItem): void;
+  updateTocItem(idOrItem: string | TocItem, fields?: Partial<TocItem>): TocItem | null | void {
+    if (typeof idOrItem === 'string') {
+      // Legacy method signature
+      const toc = this.getToc();
+      const i = toc.findIndex(t => t.id === idOrItem);
+      if (i === -1) return null;
+      toc[i] = { ...toc[i], ...fields };
+      this.saveToc(toc);
+      return toc[i];
+    } else {
+      // New method signature - update entire item
+      const toc = this.getToc();
+      const i = toc.findIndex(t => t.id === idOrItem.id);
+      if (i !== -1) {
+        toc[i] = idOrItem;
+        this.saveToc(toc);
+      }
+    }
   }
 
   deleteTocItem(id: string) {
@@ -103,24 +117,61 @@ export class SettingsService {
     localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
   }
 
-  addUser(u: User) {
+  addUser(userData: Partial<User>) {
     const users = this.getUsers();
-    users.push(u);
+    const newUser: User = {
+      id: Date.now().toString(), // Generate unique string ID
+      name: userData.name || '',
+      email: userData.email || '',
+      role: userData.role || 'Maker',
+      designation: userData.designation || '',
+      status: userData.status || 'Active',
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    users.push(newUser);
     this.saveUsers(users);
+    return newUser;
   }
 
-  updateUser(id: number, fields: Partial<User>) {
+  updateUser(id: string, fields: Partial<User>) {
     const users = this.getUsers();
     const idx = users.findIndex(x => x.id === id);
     if (idx === -1) return null;
-    users[idx] = { ...users[idx], ...fields };
+    users[idx] = { 
+      ...users[idx], 
+      ...fields,
+      updatedAt: new Date()
+    };
     this.saveUsers(users);
     return users[idx];
   }
 
-  deleteUser(id: number) {
-    const users = this.getUsers().filter(u => u.id !== id);
-    this.saveUsers(users);
+  deleteUser(id: string) {
+    // Check if user has any project assignments
+    // This is a placeholder - implement actual project assignment check
+    const users = this.getUsers();
+    const user = users.find(u => u.id === id);
+    
+    if (!user) {
+      return { success: false, message: 'User not found' };
+    }
+    
+    // TODO: Add actual project assignment validation here
+    // For now, just check if user is an Admin (as an example restriction)
+    if (user.role === 'Admin' && users.filter(u => u.role === 'Admin').length === 1) {
+      return { 
+        success: false, 
+        message: 'Cannot delete the last Admin user' 
+      };
+    }
+    
+    const filteredUsers = users.filter(u => u.id !== id);
+    this.saveUsers(filteredUsers);
+    return { 
+      success: true, 
+      message: 'User deleted successfully' 
+    };
   }
 
   // import/export helpers for JSON (Excel handled by excel.service)
@@ -138,5 +189,26 @@ export class SettingsService {
       console.error(e);
       return false;
     }
+  }
+
+  // Additional User Management Methods
+  searchUsers(searchTerm: string): User[] {
+    const users = this.getUsers();
+    if (!searchTerm.trim()) {
+      return users;
+    }
+    
+    const term = searchTerm.toLowerCase();
+    return users.filter(user => 
+      user.name.toLowerCase().includes(term) ||
+      user.email.toLowerCase().includes(term) ||
+      user.role.toLowerCase().includes(term) ||
+      (user.designation && user.designation.toLowerCase().includes(term))
+    );
+  }
+
+  validateEmail(email: string): boolean {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
   }
 }

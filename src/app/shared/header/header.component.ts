@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-header',
@@ -12,9 +13,12 @@ import { AuthService } from '../../core/auth.service';
 })
 export class HeaderComponent {
   @Input() showMenuIcon = false;
-  @Input() title = 'Automation BRD';
+  @Input() title = 'BRD Automator';
+  @Input() showBackArrow = true;
+  @Input() showRoleDropdown = true;
+  @Input() showLogo = true;
 
-  constructor(public auth: AuthService) {}
+  constructor(public auth: AuthService, private router: Router) {}
 
   get availableRoles() {
     return ['Maker', 'Checker', 'Viewer'] as const;
@@ -22,5 +26,10 @@ export class HeaderComponent {
 
   onRoleChange(role: string) {
     this.auth.setRole(role as any);
+  }
+
+  goBack() {
+    // Logic to navigate back
+    this.router.navigate(['../']);
   }
 }

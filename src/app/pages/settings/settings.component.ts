@@ -1,145 +1,187 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BrdTemplateService, TocItem } from '../../core/brd-template.service';
+import { Router } from '@angular/router';
+import { HeaderComponent } from '../../shared/header/header.component';
+import { UserManagementComponent } from './user-management/user-management.component';
+import { BrdTemplateComponent } from './brd-template.component';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './settings.component.html'
+  imports: [CommonModule, FormsModule, HeaderComponent, UserManagementComponent, BrdTemplateComponent],
+  templateUrl: './settings.component.html',
+  styleUrls: ['./settings.component.css']
 })
-export class SettingsComponent {
-
-  activeTab: 'users' | 'template' = 'template';
-
-  toc: TocItem[] = [];
-  filteredToc: TocItem[] = [];
-
-  // form model
-  parentId: string = '';
-  title = '';
-  prompt = '';
-
-  // edit mode
-  editingId: string | null = null;
-
-  constructor(private brd: BrdTemplateService) {}
-
-  async ngOnInit() {
-    await this.brd.loadTemplate();
-    this.refresh();
+export class SettingsComponent implements OnInit {
+  activeTab: 'users' | 'template' = 'users';
+  
+  // Sidebar properties (same as landing page)
+  sidebarCollapsed = false;
+  settingsSubmenuOpen = false;
+  
+  constructor(private router: Router) {
+    console.log('Settings component constructor called');
   }
 
-  refresh() {
-    this.toc = this.brd.getToc();
-    this.filteredToc = this.toc.filter(t => !t.parentId); // top-level view
+  ngOnInit() {
+    console.log('Settings component initialized successfully');
   }
 
-  getChildren(parentId: string) {
-    return this.toc.filter(t => t.parentId === parentId);
+  switchTab(tab: 'users' | 'template') {
+    this.activeTab = tab;
+    console.log('Switched to tab:', tab);
   }
 
-  edit(item: TocItem) {
-    this.editingId = item.id;
-    this.parentId = item.parentId || '';
-    this.title = item.title;
-    this.prompt = item.prompt;
+  goBack() {
+    console.log('Navigating back to projects');
+    this.router.navigate(['/']);
   }
 
-  delete(item: TocItem) {
-    if (!confirm("Delete this section?")) return;
-    this.brd.deleteSection(item.id);
-    this.refresh();
+  // Sidebar navigation methods
+  goToHome() {
+    this.router.navigate(['/']);
   }
 
-  save() {
-    if (this.editingId) {
-      this.brd.updateSection(this.editingId, {
-        title: this.title,
-        prompt: this.prompt,
-        parentId: this.parentId || null
-      });
-    } else {
-      const newId = this.generateNewId(this.parentId);
-      const newSection: TocItem = {
-        id: newId,
-        title: this.title,
-        parentId: this.parentId || null,
-        prompt: this.prompt,
-        default: false
-      };
-      this.brd.addSection(newSection);
-    }
-
-    this.reset();
-    this.refresh();
+  toggleSettingsSubmenu() {
+    this.settingsSubmenuOpen = !this.settingsSubmenuOpen;
   }
 
-  reset() {
-    this.editingId = null;
-    this.parentId = '';
-    this.title = '';
-    this.prompt = '';
+  // Placeholder methods to prevent template errors
+  canAccessSettings(): boolean {
+    return true;
   }
 
-  generateNewId(parentId: string | null): string {
-    // parent 1 → children 1.1, 1.2
-    if (!parentId) {
-      const top = this.toc.filter(t => t.parentId === null);
-      const nums = top.map(t => Number(t.id)).sort((a, b) => a - b);
-      const next = nums.length ? nums[nums.length - 1] + 1 : 1;
-      return String(next);
-    } else {
-      const children = this.toc.filter(t => t.parentId === parentId);
-      const decimals = children.map(t => Number(t.id.split('.')[1])).sort((a, b) => a - b);
-      const next = decimals.length ? decimals[decimals.length - 1] + 1 : 1;
-      return parentId + "." + next;
-    }
+  hasNoAccess(): boolean {
+    return false;
   }
 
-  get tree() {
-    const map = new Map<string, any>();
-    this.toc.forEach(item => {
-      map.set(item.id, { ...item, children: [] });
-    });
-
-    const roots: any[] = [];
-    map.forEach(item => {
-      if (!item.parentId) {
-        roots.push(item);
-      } else {
-        const parent = map.get(item.parentId);
-        if (parent) {
-          parent.children.push(item);
-        } else {
-          roots.push(item); // orphaned items become roots
-        }
-      }
-    });
-
-    // Sort by ID
-    roots.sort((a, b) => this.compareIds(a.id, b.id));
-    roots.forEach(root => {
-      root.children.sort((a: any, b: any) => this.compareIds(a.id, b.id));
-    });
-
-    return roots;
+  canManageUsers(): boolean {
+    return true;
   }
 
-  get availableParents() {
-    return this.toc.filter(item => !item.parentId);
+  canEditUsers(): boolean {
+    return true;
   }
 
-  compareIds(a: string, b: string): number {
-    const aParts = a.split('.').map(x => parseInt(x, 10));
-    const bParts = b.split('.').map(x => parseInt(x, 10));
-    
-    for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
-      const aVal = aParts[i] || 0;
-      const bVal = bParts[i] || 0;
-      if (aVal !== bVal) return aVal - bVal;
-    }
-    return 0;
+  canDeleteUsers(): boolean {
+    return true;
+  }
+
+  canManageTemplate(): boolean {
+    return true;
+  }
+
+  canEditPrompts(): boolean {
+    return true;
+  }
+
+  isReadOnlyAccess(): boolean {
+    return false;
+  }
+
+  // Mock data properties for template
+  users: any[] = [];
+  filteredUsers: any[] = [];
+  searchTerm: string = '';
+  showUserModal: boolean = false;
+  editingUser: any = null;
+  userForm: any = {};
+  
+  tocSections: any[] = [];
+  filteredSections: any[] = [];
+  selectedSection: any = null;
+  showAddSectionModal: boolean = false;
+  sectionForm: any = {};
+  templateSearchTerm: string = '';
+  roles: string[] = ['Admin', 'Maker', 'Checker', 'Viewer'];
+
+  // Placeholder methods for template
+  onSearchChange() {
+    console.log('Search changed');
+  }
+
+  onTemplateSearchChange() {
+    console.log('Template search changed');
+  }
+
+  openAddUserModal() {
+    console.log('Open add user modal');
+  }
+
+  openEditUserModal(user: any) {
+    console.log('Open edit user modal');
+  }
+
+  closeUserModal() {
+    console.log('Close user modal');
+  }
+
+  saveUser() {
+    console.log('Save user');
+  }
+
+  deleteUser(user: any) {
+    console.log('Delete user');
+  }
+
+  getUserInitials(name: string): string {
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+  }
+
+  getRoleBadgeClass(role: string): string {
+    return `role-badge-${role.toLowerCase()}`;
+  }
+
+  getStatusBadgeClass(status: string): string {
+    return status === 'Active' ? 'status-active' : 'status-inactive';
+  }
+
+  trackByUserId(index: number, user: any): string {
+    return user.id || index.toString();
+  }
+
+  trackBySectionId(index: number, section: any): string {
+    return section.id || index.toString();
+  }
+
+  selectSection(section: any) {
+    console.log('Select section');
+  }
+
+  toggleSection(sectionId: string) {
+    console.log('Toggle section');
+  }
+
+  openAddSectionModal() {
+    console.log('Open add section modal');
+  }
+
+  closeAddSectionModal() {
+    console.log('Close add section modal');
+  }
+
+  saveSection() {
+    console.log('Save section');
+  }
+
+  deleteSection(section: any) {
+    console.log('Delete section');
+  }
+
+  updatePrompt() {
+    console.log('Update prompt');
+  }
+
+  onSectionDrop(event: any) {
+    console.log('Section drop');
+  }
+
+  getParentSections(): any[] {
+    return [];
+  }
+
+  isPromptEditable(section: any): boolean {
+    return true;
   }
 }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -12,7 +12,8 @@ import { Project, BrdSource, Member } from '../../core/models';
   selector: 'app-project-details',
   standalone: true,
   imports: [CommonModule, FormsModule, HeaderComponent, RouterModule],
-  templateUrl: './project-details.component.html'
+  templateUrl: './project-details.component.html',
+  styleUrls: ['./project-details.component.css']
 })
 export class ProjectDetailsComponent {
   project: Project | null = null;
@@ -37,6 +38,23 @@ export class ProjectDetailsComponent {
   dragOver = false;
   uploading = false;
 
+  // Sidebar properties
+  sidebarCollapsed = false;
+  settingsSubmenuOpen = false;
+
+  // Filter dropdown
+  showFilterDropdown = false;
+  filterStartDate = '';
+  filterEndDate = '';
+
+  // Property to toggle home view
+  showHomeView = false;
+
+  // Documents property for table and empty state
+  documents: { name: string; uploadedBy: string; date: string }[] = [];
+
+  @ViewChild('fileInput') fileInputRef!: ElementRef<HTMLInputElement>;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -51,6 +69,12 @@ export class ProjectDetailsComponent {
 
     if (this.project && this.project.sources.length > 0) {
       this.selectedSourceId = this.project.sources[0].id;
+    }
+
+    // Initialize filter dates with current project dates
+    if (this.project) {
+      this.filterStartDate = this.formatDateForInput(this.project.startDate);
+      this.filterEndDate = this.formatDateForInput(this.project.endDate);
     }
   }
 
@@ -145,6 +169,11 @@ export class ProjectDetailsComponent {
     this.uploadFileMap[slotIndex] = file;
   }
 
+  // Navigate to Knowledge Base Screen
+  navigateToKnowledgeBase(source: BrdSource) {
+    this.router.navigate(['/knowledge-base'], { state: { source } });
+  }
+
   uploadFromSlot(slotIndex: number) {
     if (!this.project) return;
 
@@ -166,6 +195,9 @@ export class ProjectDetailsComponent {
 
     // Clear uploaded file
     this.uploadFileMap[slotIndex] = null;
+
+    // Navigate to Knowledge Base Screen
+    this.navigateToKnowledgeBase(newSource);
   }
 
   inferTypeFromFilename(name: string): 'Transcript' | 'Email' | 'PPT' | 'Notes' | 'Other' {
@@ -306,11 +338,8 @@ export class ProjectDetailsComponent {
 
   // Trigger file input click
   triggerFileInput() {
-    if (!this.selectedFile) {
-      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-      if (fileInput) {
-        fileInput.click();
-      }
+    if (!this.selectedFile && this.fileInputRef) {
+      this.fileInputRef.nativeElement.click();
     }
   }
 
@@ -441,5 +470,131 @@ export class ProjectDetailsComponent {
   goToAuthor() {
     if (!this.project) return;
     this.router.navigate(['/project', this.project.id, 'author']);
+  }
+
+  // Navigation methods
+  goToHome() {
+    this.router.navigate(['/home']);
+  }
+
+  goBack() {
+    this.router.navigate(['/previous-page']); // Replace '/previous-page' with the actual route
+  }
+
+  // -----------------------------
+  // UTILITY METHODS
+  // -----------------------------
+  getCurrentDate(): Date {
+    return new Date();
+  }
+
+  trackByMemberId(index: number, member: Member): number {
+    return member.id;
+  }
+
+  getProgressPercentage(): number {
+    if (!this.project) return 0;
+    
+    const startTime = new Date(this.project.startDate).getTime();
+    const endTime = new Date(this.project.endDate).getTime();
+    const currentTime = new Date().getTime();
+    
+    if (currentTime < startTime) return 0;
+    if (currentTime > endTime) return 100;
+    
+    const totalDuration = endTime - startTime;
+    const elapsedDuration = currentTime - startTime;
+    
+    return Math.round((elapsedDuration / totalDuration) * 100);
+  }
+
+  formatDateForInput(date: Date | string | undefined): string {
+    if (!date) return '';
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return '';
+    return d.toISOString().split('T')[0];
+  }
+
+  getAbsoluteValue(num: number): number {
+    return Math.abs(num);
+  }
+
+  // -----------------------------
+  // SIDEBAR METHODS
+  // -----------------------------
+  toggleSidebar() {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
+
+  goToHistory() {
+    this.router.navigate(['/']);
+  }
+
+  goToSettings() {
+    this.router.navigate(['/settings']);
+  }
+
+  // -----------------------------
+  // FILTER METHODS
+  // -----------------------------
+  toggleFilterDropdown() {
+    this.showFilterDropdown = !this.showFilterDropdown;
+  }
+
+  closeFilterDropdown() {
+    this.showFilterDropdown = false;
+  }
+
+  applyFilters() {
+    if (!this.project) return;
+    
+    // Apply the filter values to the project
+    if (this.filterStartDate) {
+      this.project.startDate = new Date(this.filterStartDate);
+    }
+    if (this.filterEndDate) {
+      this.project.endDate = new Date(this.filterEndDate);
+    }
+    
+    // Update the project in the service
+    this.projectService.updateProject(this.project);
+    
+    // Show success notification
+    this.notifications.push('Filters applied successfully', 'success');
+    
+    // Close the dropdown
+    this.closeFilterDropdown();
+  }
+
+  resetFilters() {
+    // Reset filter values to original project dates
+    if (this.project) {
+      this.filterStartDate = this.formatDateForInput(this.project.startDate);
+      this.filterEndDate = this.formatDateForInput(this.project.endDate);
+    }
+    
+    this.notifications.push('Filters reset to original values', 'info');
+  }
+
+  // Sidebar navigation methods
+  toggleSettingsSubmenu() {
+    this.settingsSubmenuOpen = !this.settingsSubmenuOpen;
+  }
+
+  goToUserManagement() {
+    this.settingsSubmenuOpen = false;
+    // Navigate to user management section of settings or a dedicated page
+    this.router.navigate(['/settings'], { fragment: 'user-management' });
+  }
+
+  goToBrdTemplate() {
+    this.settingsSubmenuOpen = false;
+    // Navigate to BRD template section of settings or a dedicated page  
+    this.router.navigate(['/settings'], { fragment: 'brd-template' });
+  }
+
+  toggleHistoryView() {
+    // For project details, this could show project history
+    this.showHomeView = !this.showHomeView;
   }
 }

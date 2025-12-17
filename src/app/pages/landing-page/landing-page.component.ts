@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -10,7 +10,8 @@ import { Project, ProjectStatus } from '../../core/models';
   selector: 'app-landing-page',
   standalone: true,
   imports: [CommonModule, FormsModule, HeaderComponent],
-  templateUrl: './landing-page.component.html'
+  templateUrl: './landing-page.component.html',
+  styleUrls: ['./landing-page.component.css']
 })
 export class LandingPageComponent {
   projects: Project[] = [];
@@ -22,11 +23,16 @@ export class LandingPageComponent {
   showCreateModal = false;
 
   // Create form model
+  newProjectId = '';
   newProjectName = '';
   newStartDate = '';
   newEndDate = '';
 
   showHistoryView = false;
+  sidebarCollapsed = false;
+  sortBy: 'date' | 'status' | 'name' = 'date';
+  sortOrder: 'asc' | 'desc' = 'desc';
+  settingsSubmenuOpen = false;
 
   constructor(
     private projectService: ProjectService,
@@ -122,12 +128,18 @@ export class LandingPageComponent {
     this.filteredProjects = this.projects.filter(p => {
       const matchesSearch =
         !this.searchTerm ||
-        p.name.toLowerCase().includes(this.searchTerm.toLowerCase());
+        p.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        p.id.toString().includes(this.searchTerm);
       const matchesStatus =
         this.statusFilter === 'All' || p.status === this.statusFilter;
 
       return matchesSearch && matchesStatus;
     });
+    
+    // Re-apply current sorting
+    if (this.sortBy) {
+      this.sortProjects(this.sortBy);
+    }
   }
 
   openProject(p: Project) {
@@ -140,6 +152,7 @@ export class LandingPageComponent {
 
   closeCreateModal() {
     this.showCreateModal = false;
+    this.newProjectId = '';
     this.newProjectName = '';
     this.newStartDate = '';
     this.newEndDate = '';
@@ -148,7 +161,8 @@ export class LandingPageComponent {
   createProject() {
     if (!this.newProjectName || !this.newStartDate || !this.newEndDate) return;
 
-    const newId = Math.floor(Math.random() * 100000);
+    // Use provided project ID or generate random one
+    const newId = this.newProjectId ? parseInt(this.newProjectId) || Math.floor(Math.random() * 100000) : Math.floor(Math.random() * 100000);
     const newProject: Project = {
       id: newId,
       name: this.newProjectName,
@@ -175,6 +189,22 @@ export class LandingPageComponent {
     );
   }
 
+  toggleSettingsSubmenu() {
+    this.settingsSubmenuOpen = !this.settingsSubmenuOpen;
+  }
+
+  goToUserManagement() {
+    this.settingsSubmenuOpen = false;
+    // Navigate to user management section of settings or a dedicated page
+    this.router.navigate(['/settings'], { fragment: 'user-management' });
+  }
+
+  goToBrdTemplate() {
+    this.settingsSubmenuOpen = false;
+    // Navigate to BRD template section of settings or a dedicated page  
+    this.router.navigate(['/settings'], { fragment: 'brd-template' });
+  }
+
   toggleHistoryView() {
     this.showHistoryView = !this.showHistoryView;
     if (this.showHistoryView) {
@@ -184,6 +214,68 @@ export class LandingPageComponent {
       );
     } else {
       this.applyFilter();
+    }
+  }
+
+  toggleSidebar() {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
+
+  sortProjects(criteria: 'date' | 'status' | 'name') {
+    // Only toggle sort order if clicking the same criteria
+    if (this.sortBy === criteria) {
+      this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortBy = criteria;
+      this.sortOrder = 'desc'; // Default to descending for new sorts
+    }
+    
+    this.filteredProjects.sort((a, b) => {
+      let comparison = 0;
+      
+      switch (criteria) {
+        case 'date':
+          comparison = a.startDate.getTime() - b.startDate.getTime();
+          break;
+        case 'status':
+          const statusOrder = { 'Not Started': 0, 'In Progress': 1, 'Completed': 2 };
+          comparison = statusOrder[a.status] - statusOrder[b.status];
+          break;
+        case 'name':
+          comparison = a.name.localeCompare(b.name);
+          break;
+      }
+      
+      return this.sortOrder === 'asc' ? comparison : -comparison;
+    });
+  }
+
+  trackByProject(index: number, project: Project): number {
+    return project.id;
+  }
+
+  calculateDuration(startDate: Date, endDate: Date): string {
+    const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays < 30) {
+      return `${diffDays} days`;
+    } else if (diffDays < 365) {
+      const months = Math.floor(diffDays / 30);
+      return `${months} month${months > 1 ? 's' : ''}`;
+    } else {
+      const years = Math.floor(diffDays / 365);
+      return `${years} year${years > 1 ? 's' : ''}`;
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement;
+    const settingsButton = target.closest('.w-full');
+    
+    if (!settingsButton) {
+      this.settingsSubmenuOpen = false;
     }
   }
 }

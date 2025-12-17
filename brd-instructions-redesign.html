@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRD Instructions - Settings</title>
+    <link rel="stylesheet" href="brd-instructions-styles.css">
+</head>
+<body>
+    <!-- Full-width black header -->
+    <header class="header">
+        <div class="header-container">
+            <h1 class="header-title">Settings</h1>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Top-level tabs -->
+            <nav class="top-tabs" role="tablist">
+                <button class="tab-pill" role="tab" aria-selected="false" tabindex="0">
+                    User Management
+                </button>
+                <button class="tab-pill tab-pill--active" role="tab" aria-selected="true" tabindex="0">
+                    BRD Template
+                </button>
+            </nav>
+
+            <!-- Secondary tabs (BRD Template subtabs) -->
+            <nav class="secondary-tabs" role="tablist">
+                <button class="secondary-tab" role="tab" aria-selected="false" tabindex="0">
+                    Template Structure
+                </button>
+                <button class="secondary-tab secondary-tab--active" role="tab" aria-selected="true" tabindex="0">
+                    BRD Instructions
+                </button>
+            </nav>
+
+            <!-- Instructions panel -->
+            <section class="instructions-panel">
+                <!-- Panel header with title and button in same row -->
+                <div class="panel-header">
+                    <div class="panel-info">
+                        <h2 class="panel-title">BRD Instructions</h2>
+                        <p class="panel-description">Configure document styling and formatting preferences for your Business Requirements Documents</p>
+                    </div>
+                    <button class="btn btn--primary" type="button">
+                        Edit Instructions
+                    </button>
+                </div>
+
+                <!-- Instructions content -->
+                <div class="panel-content">
+                    <!-- Form grid -->
+                    <form class="instructions-grid">
+                        <div class="form-group">
+                            <label for="fontFamily" class="form-label">Font Family</label>
+                            <div class="form-field">
+                                <select id="fontFamily" class="form-input">
+                                    <option value="arial">Arial</option>
+                                    <option value="inter">Inter</option>
+                                    <option value="roboto">Roboto</option>
+                                    <option value="times">Times New Roman</option>
+                                </select>
+                            </div>
+                            <p class="form-helper">Choose a professional font for document consistency</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="baseFontSize" class="form-label">Base Font Size</label>
+                            <div class="form-field">
+                                <input type="text" id="baseFontSize" class="form-input" placeholder="12pt" value="12pt">
+                            </div>
+                            <p class="form-helper">Standard document font size (e.g., 12pt, 14px)</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="headingStyle" class="form-label">Heading Style</label>
+                            <div class="form-field">
+                                <input type="text" id="headingStyle" class="form-input" placeholder="Bold, 14pt, #2c2c2c" value="Bold, 14pt, #2c2c2c">
+                            </div>
+                            <p class="form-helper">Format: Weight, Size, Color (e.g., Bold, 16pt, #000000)</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subHeadingStyle" class="form-label">Sub Heading Style</label>
+                            <div class="form-field">
+                                <input type="text" id="subHeadingStyle" class="form-input" placeholder="Bold, 12pt, #404040" value="Bold, 12pt, #404040">
+                            </div>
+                            <p class="form-helper">Secondary heading format for subsections</p>
+                        </div>
+
+                        <div class="form-group form-group--full">
+                            <label for="bodyStyle" class="form-label">Body Style</label>
+                            <div class="form-field">
+                                <input type="text" id="bodyStyle" class="form-input" placeholder="Normal, 11pt, #525252" value="Normal, 11pt, #525252">
+                            </div>
+                            <p class="form-helper">Default body text formatting for document content</p>
+                        </div>
+                    </form>
+
+                    <!-- Actions row -->
+                    <div class="actions-row">
+                        <button class="btn btn--outline" type="button">
+                            Reset to Defaults
+                        </button>
+                        <div class="actions-primary">
+                            <button class="btn btn--default" type="button">
+                                Preview Changes
+                            </button>
+                            <button class="btn btn--primary" type="button">
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

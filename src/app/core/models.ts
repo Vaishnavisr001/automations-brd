@@ -1,13 +1,15 @@
 export type Role = 'Maker' | 'Checker' | 'Viewer' | 'Admin';
 
 export interface User {
-  id: number;
+  id: string;
   name: string;
   role: Role;
   designation?: string;
-  email?: string;
+  email: string;
+  status: 'Active' | 'Inactive';
   isActive?: boolean;
   createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface Member {

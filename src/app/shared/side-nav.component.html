@@ -1,0 +1,10 @@
+<nav class="side-nav">
+  <div class="logo">
+    <img src="/assets/ust-logo.png" alt="UST Logo">
+  </div>
+  <ul>
+    <li *ngFor="let item of menuItems">
+      <a [routerLink]="item.route" routerLinkActive="active" class="nav-link">{{ item.label }}</a>
+    </li>
+  </ul>
+</nav>

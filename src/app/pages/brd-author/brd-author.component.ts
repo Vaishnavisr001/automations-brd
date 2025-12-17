@@ -1,19 +1,22 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { BrdTemplateService } from '../../core/brd-template.service';
 import { ProjectService } from '../../core/project.service';
 import { NotificationService } from '../../core/notification.service';
 import { AuthService } from '../../core/auth.service';
+import { SettingsService } from '../../services/settings.service';
 import { Project, SectionVersion } from '../../core/models';
+import { BrdInstruction } from '../../data/brd-instructions.data';
 
 @Component({
   selector: 'app-brd-author',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent],
-  templateUrl: './brd-author.component.html'
+  imports: [CommonModule, FormsModule, HeaderComponent, RouterModule],
+  templateUrl: './brd-author.component.html',
+  styleUrls: ['./brd-author.component.css']
 })
 export class BrdAuthorComponent {
   project: Project | null = null;
@@ -54,13 +57,24 @@ export class BrdAuthorComponent {
   showSubmitModal = false;
   submittedForReview = false;
 
+  // TOC expand/collapse
+  expandedParents = new Set<string>();
+  showAddSectionModal = false;
+  tocSearchText = '';
+
+  // Sidebar properties (same as project details)
+  sidebarCollapsed = false;
+  showHomeView = true;
+  settingsSubmenuOpen = false;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private brdTemplateService: BrdTemplateService,
     private projectService: ProjectService,
     private notifications: NotificationService,
-    public auth: AuthService
+    public auth: AuthService,
+    private settingsService: SettingsService
   ) {}
 
   async ngOnInit() {
@@ -98,6 +112,12 @@ export class BrdAuthorComponent {
     roots.sort((a,b)=> this.compareId(a.id, b.id));
     roots.forEach(r => r.children.sort((a:any,b:any)=> this.compareId(a.id,b.id)));
     this.tree = roots;
+    // expand all parents by default
+    this.tree.forEach(parent => {
+      if (parent.children && parent.children.length > 0) {
+        this.expandedParents.add(parent.id);
+      }
+    });
   }
 
   compareId(a: string, b: string) {
@@ -108,6 +128,39 @@ export class BrdAuthorComponent {
       if (av !== bv) return av - bv;
     }
     return 0;
+  }
+
+  toggleParentExpanded(parentId: string) {
+    if (this.expandedParents.has(parentId)) {
+      this.expandedParents.delete(parentId);
+    } else {
+      this.expandedParents.add(parentId);
+    }
+  }
+
+  isParentExpanded(parentId: string): boolean {
+    return this.expandedParents.has(parentId);
+  }
+
+  openAddSectionModal() {
+    this.showAddSectionModal = true;
+    // TODO: Implement add section functionality with modal
+    this.notifications.push('Add Section feature coming soon', 'info');
+    this.showAddSectionModal = false;
+  }
+
+  get filteredTree() {
+    if (!this.tocSearchText.trim()) {
+      return this.tree;
+    }
+    const searchLower = this.tocSearchText.toLowerCase();
+    return this.tree.filter(parent => {
+      const parentMatches = parent.title.toLowerCase().includes(searchLower) || parent.id.includes(searchLower);
+      const childMatches = parent.children?.some((child: any) => 
+        child.title.toLowerCase().includes(searchLower) || child.id.includes(searchLower)
+      );
+      return parentMatches || childMatches;
+    });
   }
 
   selectSectionById(id: string | null) {
@@ -138,16 +191,25 @@ export class BrdAuthorComponent {
   async generateContent() {
     if (!this.selectedSectionId || !this.project) return;
     this.generating = true;
-    const promptToUse = (this.promptEditable && this.currentPrompt) ? this.currentPrompt : (this.selectedSection?.prompt || '');
+    
+    // Get the section-specific prompt
+    const sectionPrompt = (this.promptEditable && this.currentPrompt) ? this.currentPrompt : (this.selectedSection?.prompt || '');
+    
+    // Get BRD formatting instructions from settings
+    const brdInstructions = this.settingsService.getInstructions();
+    
+    // Combine formatting instructions with the section prompt
+    const combinedPrompt = this.buildCombinedPrompt(brdInstructions, sectionPrompt, this.selectedSection.title);
+    
     // simulate AI call (replace with real API)
     await new Promise(r => setTimeout(r, 900));
-    const generated = `Generated for ${this.selectedSection.title}\n\n${promptToUse}\n\n(Generated at ${new Date().toLocaleString()})\n\n---\nSample content. Replace with AI integration.`;
+    const generated = `Generated BRD Content for: ${this.selectedSection.title}\n\n=== COMBINED PROMPT USED ===\n${combinedPrompt}\n\n=== GENERATED CONTENT ===\n(Generated at ${new Date().toLocaleString()})\n\nThis is sample BRD content that would be generated using the formatting instructions and section-specific prompts. Replace with actual AI integration.`;
 
     // create version
     const version: SectionVersion = {
       id: 'v' + Date.now(),
       sectionId: this.selectedSectionId,
-      prompt: promptToUse,
+      prompt: combinedPrompt,
       content: generated,
       author: this.auth.currentUser?.name || 'Unknown',
       createdAt: new Date(),
@@ -168,6 +230,45 @@ export class BrdAuthorComponent {
     this.generating = false;
 
     this.notifications.push(`Content generated for ${this.selectedSection.title}`, 'success');
+  }
+
+  /**
+   * Combines BRD Instructions with section-specific prompts
+   */
+  private buildCombinedPrompt(instructions: BrdInstruction, sectionPrompt: string, sectionTitle: string): string {
+    const combinedPrompt = `
+==== BRD GENERATION INSTRUCTIONS ====
+
+DOCUMENT FORMATTING REQUIREMENTS:
+• Font: ${instructions.fontFamily}
+• Font Size: ${instructions.fontSize}
+• Heading Style: ${instructions.headingStyle}
+• Sub-heading Style: ${instructions.subHeadingStyle}
+• Body Text Style: ${instructions.bodyStyle}
+
+CONTENT STRUCTURE REQUIREMENTS:
+• Tables for Requirements: ${instructions.useTablesForRequirements ? 'YES' : 'NO'}
+• Use Bullet Points: ${instructions.useBulletPoints ? 'YES' : 'NO'}
+• Use Numbered Lists: ${instructions.useNumberedLists ? 'YES' : 'NO'}
+• Include Acceptance Criteria: ${instructions.includeAcceptanceCriteria ? 'YES' : 'NO'}
+
+FORMATTING GUIDELINES:
+• Table Format: ${instructions.tableFormat}
+• Bullet Style: ${instructions.bulletStyle}
+• List Format: ${instructions.listFormat}
+• Section Layout: ${instructions.sectionLayout}
+
+==== SECTION-SPECIFIC REQUIREMENTS ====
+Section: ${sectionTitle}
+
+SPECIFIC INSTRUCTIONS FOR THIS SECTION:
+${sectionPrompt}
+
+==== TASK ====
+Generate professional BRD content for the "${sectionTitle}" section following the above formatting requirements and specific instructions. Ensure the content follows the specified styling, uses the required formatting elements (tables, bullets, lists as specified), and maintains professional BRD standards.
+`;
+    
+    return combinedPrompt.trim();
   }
 
   // Save edited editor content as new version
@@ -660,6 +761,25 @@ This section has been updated based on your specific requirements. The AI has an
     a.download = `${this.selectedSection.id}_${this.selectedSection.title.replace(/\s+/g, '_')}.md`;
     a.click();
     window.URL.revokeObjectURL(url);
+  }
+
+  // Sidebar Methods (same as project details)
+  toggleHistoryView() {
+    this.showHomeView = !this.showHomeView;
+  }
+
+  toggleSettingsSubmenu() {
+    this.settingsSubmenuOpen = !this.settingsSubmenuOpen;
+  }
+
+  goToUserManagement() {
+    this.settingsSubmenuOpen = false;
+    this.router.navigate(['/settings/user-management']);
+  }
+
+  goToBrdTemplate() {
+    this.settingsSubmenuOpen = false;
+    this.router.navigate(['/settings/brd-template']);
   }
 
   // NAV

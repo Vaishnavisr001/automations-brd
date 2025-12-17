@@ -1,0 +1,33 @@
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: white;
+  border-right: 1px solid #ddd;
+  padding: 16px;
+  width: 240px;
+}
+
+.logo img {
+  width: 100px;
+  margin-bottom: 16px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  margin: 8px 0;
+}
+
+a {
+  text-decoration: none;
+  color: #333;
+}
+
+a.active {
+  font-weight: bold;
+  color: #1a73e8;
+}

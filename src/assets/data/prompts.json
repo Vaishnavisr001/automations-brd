@@ -1,0 +1,46 @@
+{
+  "introduction": {
+    "locked": true,
+    "content": "Read the provided content and generate a well-structured 'Introduction' section for the Business Requirements Document. Include background information, business context, and the primary business need driving this project. The introduction should set the stage for all subsequent sections."
+  },
+  "scope": {
+    "locked": true,
+    "content": "Read the provided content and generate a well-structured 'Scope of the Project' section. Clearly define what is included within the project boundaries and what is explicitly excluded. List in-scope items, out-of-scope items, and any assumptions made about the project scope."
+  },
+  "purpose": {
+    "locked": true,
+    "content": "Read the provided content and generate a well-structured 'Purpose' section in bullet points. Explain the primary objectives, goals, and intended outcomes of this automation/project. Each bullet should be clear, concise, and measurable where possible."
+  },
+  "stakeholders": {
+    "locked": true,
+    "content": "Generate a structured table with the following columns: Stakeholder | Role/Function | Access Screens | Responsibilities. Include all relevant parties involved in or affected by the project, such as business users, technical teams, management, and external parties. Be specific about what each stakeholder group needs and does."
+  },
+  "overview": {
+    "locked": true,
+    "content": "Create a clear summary of system components, project phases, key milestones, and major deliverables. Provide a high-level view of the solution architecture and implementation approach. This should give readers a roadmap of what will be built and how it fits together."
+  },
+  "as_is_process": {
+    "locked": true,
+    "content": "Explain the current workflow, processes, and challenges being addressed. Detail pain points, inefficiencies, manual processes, bottlenecks, and problems that need improvement. Use bullets or tables when helpful to organize information clearly."
+  },
+  "to_be_process": {
+    "locked": true,
+    "content": "Provide a narrative comparing the current state vs the future state. Highlight improvements, automation benefits, efficiency gains, cost savings, and how the proposed solution addresses the identified problems. Include before/after comparisons where relevant."
+  },
+  "constraints": {
+    "locked": true,
+    "content": "Identify all project constraints including technical limitations, operational restrictions, financial budget limits, human resource availability, timeline pressures, and compliance requirements. For each constraint, propose mitigation strategies or workarounds. Include dependencies on other projects or systems."
+  },
+  "abbrev_defs": {
+    "locked": true,
+    "content": "Create a two-column table with headers: Abbreviation/Term | Definition. Include all context-specific acronyms, technical terms, domain-specific terminology, and jargon used throughout the document. Definitions should be clear and accessible to all stakeholders."
+  },
+  "hl_flow": {
+    "locked": true,
+    "content": "Describe the High Level System Flow with a clear narrative or diagram description. Show how data and processes move through the system from start to finish. Include key decision points, system interactions, data transformations, and integration points with other systems."
+  },
+  "functional_reqs": {
+    "locked": true,
+    "content": "List functional requirements in a structured format with unique IDs, detailed descriptions, and acceptance criteria. Each requirement should be specific, measurable, achievable, relevant, and testable (SMART). Include priority levels and dependencies between requirements where applicable."
+  }
+}

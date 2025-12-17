@@ -1,0 +1,71 @@
+<!-- Left Sidebar -->
+<div class="w-64 bg-black text-white h-screen flex flex-col">
+  <!-- UST Logo Section -->
+  <div class="p-6 border-b border-gray-700">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-orange-500 rounded flex items-center justify-center font-bold text-sm">
+        UST
+      </div>
+      <div>
+        <div class="font-semibold text-sm">UST</div>
+        <div class="text-xs text-gray-400">Digital Solutions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Items -->
+  <nav class="flex-1 p-4">
+    <div class="space-y-2">
+      <!-- Home Button -->
+      <button 
+        (click)="onNavigate('home')"
+        class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+        [class.bg-gray-800]="currentRoute === 'home'">
+        <span class="material-icons text-sm">home</span>
+        <span class="text-sm">Home</span>
+      </button>
+
+      <!-- Settings Dropdown -->
+      <div class="relative">
+        <button 
+          (click)="toggleSettingsDropdown()"
+          class="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+          [class.bg-gray-800]="currentRoute === 'settings'">
+          <div class="flex items-center gap-3">
+            <span class="material-icons text-sm">settings</span>
+            <span class="text-sm">Settings</span>
+          </div>
+          <span class="material-icons text-xs transition-transform duration-200"
+                [class.rotate-180]="isSettingsDropdownOpen">
+            expand_more
+          </span>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div *ngIf="isSettingsDropdownOpen" 
+             class="mt-1 ml-6 space-y-1 bg-gray-900 rounded-lg p-2 border border-gray-700">
+          <button 
+            (click)="navigateToSettings()"
+            class="w-full flex items-center gap-3 px-3 py-2 text-sm rounded hover:bg-gray-800 transition-colors text-left">
+            <span class="material-icons text-xs">tune</span>
+            <span>General Settings</span>
+          </button>
+          
+          <button 
+            (click)="navigateToUserManagement()"
+            class="w-full flex items-center gap-3 px-3 py-2 text-sm rounded hover:bg-gray-800 transition-colors text-left">
+            <span class="material-icons text-xs">people</span>
+            <span>User Management</span>
+          </button>
+          
+          <button 
+            (click)="navigateToBrdTemplate()"
+            class="w-full flex items-center gap-3 px-3 py-2 text-sm rounded hover:bg-gray-800 transition-colors text-left">
+            <span class="material-icons text-xs">description</span>
+            <span>BRD Template</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>

@@ -1,0 +1,694 @@
+/* Project Details Component Styles */
+
+/* ====================================
+   PROJECT OVERVIEW CARD - UNIFIED SINGLE CARD
+   ==================================== */
+
+/* Main container - full width */
+.project-overview-card {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Card container - unified single card with full width */
+.card-container {
+  background: #FFFFFF;
+  border: 1px solid #E6E8EB;
+  border-radius: 10px;
+  padding: 14px 20px;
+  width: 100%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.card-container:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* ====================================
+   TITLE & TEAM COMBINED ROW
+   ==================================== */
+
+.title-team-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 16px;
+}
+
+.title-section {
+  flex: 0 1 auto;
+  padding-left: 0;
+}
+
+.project-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1F2328;
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+}
+
+.project-id {
+  font-size: 12px;
+  color: #6B7280;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ====================================
+   TEAM SECTION - RIGHT SIDE
+   ==================================== */
+
+.team-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  flex: 0 1 auto;
+  padding-left: 0;
+}
+
+.team-chips {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.member-chip {
+  background: #EFF4FF;
+  color: #3B82F6;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 14px;
+  cursor: help;
+  transition: all 0.2s ease;
+  border: none;
+  user-select: none;
+}
+
+.member-chip:hover {
+  background: #DBEAFE;
+  transform: translateY(-1px);
+}
+
+.member-chip:focus {
+  outline: 2px solid #3B82F6;
+  outline-offset: 2px;
+}
+
+.add-member-btn {
+  background: #F7F8FA;
+  border: 1px solid #E6E8EB;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  height: 32px;
+}
+
+.add-member-btn:hover {
+  background: #F1F3F6;
+  border-color: #D1D5DA;
+}
+
+.add-member-btn:focus {
+  outline: 2px solid #3B82F6;
+  outline-offset: 2px;
+  background: #F1F3F6;
+}
+
+/* ====================================
+   FILTER DROPDOWN
+   ==================================== */
+
+.filter-dropdown-container {
+  position: relative;
+}
+
+.filter-btn {
+  background: #F7F8FA;
+  border: 1px solid #E6E8EB;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-btn:hover {
+  background: #F1F3F6;
+  border-color: #D1D5DA;
+}
+
+.filter-btn:focus {
+  outline: 2px solid #3B82F6;
+  outline-offset: 2px;
+  background: #F1F3F6;
+}
+
+.filter-btn .material-icons {
+  font-size: 16px;
+}
+
+.filter-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  background: transparent;
+}
+
+.filter-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #FFFFFF;
+  border: 1px solid #E6E8EB;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  width: 280px;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid #E6E8EB;
+  background: #F9FAFB;
+}
+
+.filter-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1F2328;
+  margin: 0;
+}
+
+.close-filter-btn {
+  background: none;
+  border: none;
+  color: #6B7280;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.close-filter-btn:hover {
+  background: #E6E8EB;
+  color: #374151;
+}
+
+.close-filter-btn .material-icons {
+  font-size: 18px;
+}
+
+.filter-content {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6B7280;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.time-display {
+  padding: 5px 10px;
+  background: #F9FAFB;
+  border: 1px solid #E6E8EB;
+  border-radius: 6px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.filter-dropdown .date-input {
+  width: 100%;
+  padding: 5px 10px;
+  border: 1px solid #E6E8EB;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #1F2937;
+  background: #FFFFFF;
+  transition: all 0.2s ease;
+  padding-right: 32px;
+  height: 32px;
+  font-weight: 500;
+}
+
+.filter-dropdown .date-input:focus {
+  outline: none;
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.filter-dropdown .date-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.filter-dropdown .calendar-icon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: #6B7280;
+  pointer-events: none;
+}
+
+.filter-dropdown .date-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.filter-dropdown .time-value {
+  font-size: 13px;
+  color: #1F2937;
+  font-weight: 500;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid #E6E8EB;
+  background: #F9FAFB;
+}
+
+.reset-filter-btn {
+  flex: 1;
+  background: #FFFFFF;
+  border: 1px solid #E6E8EB;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reset-filter-btn:hover {
+  background: #F7F8FA;
+  border-color: #D1D5DA;
+}
+
+.apply-filter-btn {
+  flex: 1;
+  background: #3B82F6;
+  border: 1px solid #3B82F6;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.apply-filter-btn:hover {
+  background: #2563EB;
+  border-color: #2563EB;
+}
+
+.apply-filter-btn:focus,
+.reset-filter-btn:focus {
+  outline: 2px solid #3B82F6;
+  outline-offset: 2px;
+}
+
+/* ====================================
+   DATES & TIME SECTION - REMOVED (Now in Filter Dropdown)
+   ==================================== */
+
+/* Old dates-section styles removed - now handled by filter dropdown */
+
+/* ====================================
+   RESPONSIVE BEHAVIOR
+   ==================================== */
+
+/* Mobile styles (≤640px) */
+@media (max-width: 640px) {
+  .card-container {
+    padding: 16px;
+  }
+  
+  .team-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  
+  .team-chips {
+    justify-content: flex-start;
+    order: 1;
+  }
+  
+  .add-member-btn {
+    align-self: flex-start;
+    order: 2;
+  }
+  
+  .filter-dropdown {
+    width: 260px;
+  }
+  
+  .project-title {
+    font-size: 18px;
+  }
+}
+
+/* Tablet adjustments */
+@media (max-width: 768px) and (min-width: 641px) {
+  .filter-dropdown {
+    width: 270px;
+  }
+}
+
+/* ====================================
+   ACCESSIBILITY ENHANCEMENTS
+   ==================================== */
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .member-chip {
+    border: 1px solid #3B82F6;
+  }
+  
+  .add-member-btn {
+    border-width: 2px;
+  }
+  
+  .date-input {
+    border-width: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Focus visible for keyboard navigation */
+@supports selector(:focus-visible) {
+  .member-chip:focus:not(:focus-visible),
+  .add-member-btn:focus:not(:focus-visible),
+  .date-input:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+/* ====================================
+   DARK MODE (DISABLED BY DEFAULT)
+   ==================================== */
+
+/* 
+.dark-mode .card-container {
+  background: #1F2937;
+  border-color: #374151;
+  color: #F9FAFB;
+}
+
+.dark-mode .project-title {
+  color: #F9FAFB;
+}
+
+.dark-mode .project-id,
+.dark-mode .field-label {
+  color: #9CA3AF;
+}
+
+.dark-mode .member-chip {
+  background: #1E3A8A;
+  color: #BFDBFE;
+}
+
+.dark-mode .add-member-btn {
+  background: #374151;
+  border-color: #4B5563;
+  color: #F9FAFB;
+}
+
+.dark-mode .date-input {
+  background: #374151;
+  border-color: #4B5563;
+  color: #F9FAFB;
+}
+
+.dark-mode .calendar-icon {
+  color: #9CA3AF;
+}
+*/
+
+/* Team member avatar animations */
+.team-member-avatar {
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.team-member-avatar:hover {
+  transform: scale(1.1) translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Animated tooltip fade-in */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Progress bar animation */
+.progress-bar {
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced focus states */
+.enhanced-focus:focus {
+  outline: 2px solid #0ea5e9;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Date input styling improvements */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+/* Table row hover effects */
+.table-row-hover:hover {
+  background-color: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Empty state animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Status indicator pulse */
+@keyframes status-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+.status-pulse {
+  animation: status-pulse 2s ease-in-out infinite;
+}
+
+/* Button hover effects */
+.btn-hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.btn-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Card section borders */
+.section-divider {
+  position: relative;
+}
+
+.section-divider::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+}
+
+/* Enhanced select dropdown styling */
+select:focus {
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+/* Upload drawer animations */
+.upload-drawer-enter {
+  transform: translateX(100%);
+  transition: transform 0.3s ease-out;
+}
+
+.upload-drawer-enter-active {
+  transform: translateX(0);
+}
+
+/* File upload drag and drop effects */
+.file-drop-zone {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.file-drop-zone.drag-over {
+  background-color: #eff6ff;
+  border-color: #3b82f6;
+  transform: scale(1.02);
+}
+
+/* Loading spinner for upload */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* Responsive grid adjustments */
+@media (max-width: 768px) {
+  .responsive-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .team-member-avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Accessibility improvements */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .team-member-avatar {
+    border: 2px solid;
+  }
+  
+  .status-indicator {
+    border: 2px solid;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support (if needed) */
+@media (prefers-color-scheme: dark) {
+  .bg-white {
+    background-color: #1f2937;
+    color: #f9fafb;
+  }
+}
